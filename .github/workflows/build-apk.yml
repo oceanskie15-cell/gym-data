@@ -33,14 +33,23 @@ jobs:
           mkdir -p ~/.android
           cp debug.keystore ~/.android/debug.keystore
 
-      - name: Sync web files
-        run: npx cap sync android
+      - name: Build full APK
+        run: |
+          npx cap sync android
+          cd android && ./gradlew assembleDebug
+          cd ..
+          mkdir -p out
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/GymData-full.apk
 
-      - name: Build APK
-        working-directory: android
-        run: ./gradlew assembleDebug
+      - name: Build email-only APK (no Google plugin)
+        run: |
+          npm uninstall @capacitor-firebase/authentication
+          npx cap sync android
+          cd android && ./gradlew clean assembleDebug
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk out/GymData-email-only.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: GymData-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: GymData-apks
+          path: out/
