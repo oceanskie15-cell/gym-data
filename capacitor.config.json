@@ -1,0 +1,11 @@
+{
+  "appId": "com.gymdata.app",
+  "appName": "Gym Data",
+  "webDir": "www",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}

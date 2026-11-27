@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gym Data</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#050b1f;--glass:rgba(150,170,215,.22);--glass2:rgba(255,255,255,.12);--line:rgba(255,255,255,.18);--text:#fff;--muted:rgba(255,255,255,.68);--green:#3dff6e;--amber:#ffc24a;--red:#ff6b6b;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#0a0f1e;color:var(--text);font-family:"Poppins",system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:min(100vw,390px);height:min(100%,844px);overflow:hidden;background:
+radial-gradient(120% 55% at 70% 8%,rgba(40,110,255,.75),transparent 60%),
+radial-gradient(90% 50% at 10% 40%,rgba(30,70,190,.55),transparent 65%),
+linear-gradient(180deg,#040a1c 0%,#0b2257 45%,#102c6e 75%,#0a1d4d 100%)}
+html,body{overflow:hidden}
+@media(min-width:430px){.phone{position:absolute;left:50%;top:50%;width:390px;height:844px;border-radius:46px;border:8px solid #111827;box-shadow:0 30px 80px rgba(0,0,0,.6);transform:translate(-50%,-50%) scale(var(--s,1))}}
+.screen{position:absolute;inset:0;overflow-y:auto;padding:22px 18px 40px;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.circ{width:46px;height:46px;border-radius:50%;background:var(--glass);border:1px solid var(--line);color:#fff;font-size:20px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(14px);padding:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.hi{font-size:26px;font-weight:500;line-height:1.2;margin:8px 0 0}.hi b{display:block;font-weight:300}
+.sec{font-size:15px;font-weight:500;margin:20px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.sec small{color:var(--muted);font-weight:400}
+.hero{height:70px}
+.ov{display:flex;padding:12px;gap:4px}
+.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px 6px}
+.st{text-align:center}.st b{display:block;font-size:22px;font-weight:600;line-height:1.1}.st span{font-size:10px;color:var(--muted)}
+.addc{width:92px;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font:inherit;font-size:11px;background:none;border-top:0;border-right:0;border-bottom:0;cursor:pointer}
+.addc i{font-style:normal;width:40px;height:40px;border-radius:50%;background:var(--glass2);display:grid;place-items:center;font-size:22px;color:#fff}
+.search{width:100%;background:var(--glass);border:1px solid var(--line);border-radius:999px;color:#fff;font:inherit;font-size:13px;padding:11px 16px;backdrop-filter:blur(14px)}
+.search::placeholder{color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:12px 0;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--glass);color:#fff;font:inherit;font-size:12px;padding:7px 14px;border-radius:999px;cursor:pointer}
+.chip.on{background:#fff;color:#07102a;font-weight:600}
+.list{display:grid;gap:10px}
+.mc{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.mi{flex:1;min-width:0}.mi h3{margin:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi p{margin:2px 0 0;font-size:11px;color:var(--muted)}
+.ring{position:relative;width:74px;height:74px;flex:none}
+.ring svg{width:74px;height:74px;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1}
+.ring b{font-size:27px;font-weight:700;line-height:.9;display:block}.ring span{font-size:10px;font-weight:500;color:#fff;opacity:.85;display:block;margin-top:1px;line-height:1}
+.empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px}
+.note{font-size:10px;color:var(--muted);text-align:center;margin-top:18px}
+.detail{position:absolute;inset:0;transform:translateX(105%);transition:transform .3s ease;overflow-y:auto;padding:22px 18px 30px;background:linear-gradient(180deg,#050c20 0%,#0c2a6b 60%,#0a2058 100%);scrollbar-width:none}
+.detail.open{transform:none}
+.dc{padding:16px;text-align:center}.dc h2{margin:0;font-size:20px;font-weight:600}.dc .sub{font-size:12px;color:var(--muted)}
+.tag{display:inline-block;background:#000;font-size:10px;padding:3px 10px;border-radius:999px;margin:8px 0 0}.tag i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-left:5px}
+.gauge{width:100%;max-width:290px;margin:4px auto -6px;display:block}
+.gauge .n{font-size:40px;font-weight:600;fill:#fff;text-anchor:middle}.gauge .l{font-size:11px;fill:rgba(255,255,255,.75);text-anchor:middle}
+.rows{margin-top:8px;border-top:1px solid var(--line);text-align:left}
+.r{display:flex;justify-content:space-between;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line);font-size:13px;gap:12px}
+.r:last-child{border:0}.r span{color:var(--muted)}.r b{font-weight:500;text-align:right;overflow-wrap:anywhere}
+.pill{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:#fff;color:#07102a;border-radius:999px;padding:6px 6px 6px 22px;font:inherit;font-weight:600;font-size:14px;cursor:pointer;margin-top:14px}
+.pill i{font-style:normal;width:44px;height:44px;border-radius:50%;background:#000;color:#fff;display:grid;place-items:center;font-size:20px}
+.ghost{width:100%;margin-top:10px;border:1px solid var(--line);background:var(--glass);color:#fff;border-radius:999px;padding:12px;font:inherit;font-size:13px;cursor:pointer}
+.veil{position:absolute;inset:0;background:rgba(2,6,20,.6);opacity:0;pointer-events:none;transition:opacity .25s}
+.veil.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;padding:16px 20px 26px;border-radius:30px 30px 0 0;background:rgba(40,70,140,.82);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid var(--line);transform:translateY(105%);transition:transform .3s ease}
+.sheet.open{transform:none}
+.grab{width:90px;height:4px;border-radius:4px;background:rgba(255,255,255,.85);margin:0 auto 14px}
+.sheet h2{margin:0 0 2px;font-size:22px;font-weight:500}
+label{display:block;font-size:11px;color:var(--muted);margin:12px 0 5px}
+.f{width:100%;background:rgba(255,255,255,.14);border:1px solid var(--line);border-radius:14px;color:#fff;font:inherit;font-size:14px;padding:11px 13px}
+.f option{color:#000}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet .btns{display:flex;gap:10px;margin-top:18px}
+.sheet .btns button{flex:1;border-radius:999px;padding:13px;font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--glass);color:#fff}
+.sheet .btns .go{background:#fff;color:#07102a;font-weight:600;border:0}
+.sheet .dl{margin:12px auto 0;display:block;background:none;border:0;color:#ff9a9a;font:inherit;font-size:12px;cursor:pointer}
+.sheet{scrollbar-width:none;-ms-overflow-style:none}.sheet::-webkit-scrollbar{display:none}
+.sheet label{margin:8px 0 4px}.sheet h2{margin-bottom:0}.sheet .f{padding:9px 12px}textarea.f{resize:none}.sheet .btns{margin-top:14px}.sheet .dl{margin-top:8px}
+#avatar{width:52px;height:52px;background-size:cover;background-position:center;overflow:hidden;font-size:24px}
+.opt{display:block;width:100%;text-align:left;margin-top:10px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px;cursor:pointer}
+.opt.can{text-align:center;background:#fff;color:#07102a;font-weight:600;border:0}
+.crop{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:14px;background:rgba(4,10,30,.95);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}
+.crop.open{opacity:1;pointer-events:auto}
+.crop h2{margin:0;font-size:22px;font-weight:500}.crop p{margin:0;font-size:12px;color:var(--muted)}
+.cwrap{width:260px;height:260px;border-radius:50%;overflow:hidden;border:3px solid #fff;box-shadow:0 0 0 6px rgba(255,255,255,.12)}
+.cwrap canvas{display:block;touch-action:none;cursor:grab;width:260px;height:260px}
+.zrow{display:flex;align-items:center;gap:10px;width:260px;font-size:20px}.zrow input{flex:1;accent-color:#3dff6e}
+.crop .ghost{width:260px;margin:0}
+.cb{display:flex;gap:10px;width:260px}.cb button{flex:1;border-radius:999px;padding:13px;font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:var(--glass);color:#fff}.cb .go{background:#fff;color:#07102a;font-weight:600;border:0}
+.callbtn{display:flex;align-items:center;justify-content:center;width:100%;margin-top:14px;padding:14px;border-radius:999px;background:rgba(61,255,110,.18);border:1px solid rgba(61,255,110,.55);color:#3dff6e;font-weight:600;font-size:14px;text-decoration:none;cursor:pointer}
+
+.page{position:absolute;inset:0;z-index:50;display:none;overflow-y:auto;padding:46px 22px 30px;background:radial-gradient(120% 55% at 70% 8%,rgba(40,110,255,.75),transparent 60%),linear-gradient(180deg,#040a1c 0%,#0b2257 55%,#0a1d4d 100%);scrollbar-width:none}
+.page::-webkit-scrollbar{display:none}
+.page.show{display:block}
+.brand{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:600}
+.logo{font-style:normal;width:36px;height:36px;border-radius:12px;background:#fff;color:#07102a;display:grid;place-items:center;font-weight:700}
+.page h1{font-size:28px;font-weight:500;line-height:1.2;margin:34px 0 4px}
+.page .lead{font-size:13px;color:var(--muted);margin:0 0 18px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;padding:4px;gap:4px;border-radius:999px}
+.tab{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;padding:9px;border-radius:999px;cursor:pointer}
+.tab.on{background:#fff;color:#07102a;font-weight:600}
+.err{min-height:18px;font-size:12px;color:#ff9a9a;margin:10px 2px 0}
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:14px 0}
+.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:1px solid var(--line);background:var(--glass);color:#fff;border-radius:999px;padding:13px;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.gbtn svg{background:#fff;border-radius:50%;padding:3px;box-sizing:content-box}
+.linkbtn{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline;padding:6px;cursor:pointer}
+button[disabled]{opacity:.55;cursor:default}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+</head>
+<body>
+<div class="phone">
+  <div class="screen" id="home">
+    <div class="top">
+      <div class="hi" id="hi">Hi Owner,<b>Welcome!</b></div>
+      <button class="circ" id="avatar" aria-label="Owner photo">👤</button>
+    </div>
+    <div class="hero"></div>
+    <div class="sec" style="margin-top:0">Gym Overview</div>
+    <div class="glass ov">
+      <div class="grid">
+        <div class="st"><b id="sAll">0</b><span>Members</span></div>
+        <div class="st"><b id="sAct">0</b><span>Active</span></div>
+        <div class="st"><b id="sSoon" style="color:var(--amber)">0</b><span>Ending ≤7 days</span></div>
+        <div class="st"><b id="sExp" style="color:var(--red)">0</b><span>Expired</span></div>
+      </div>
+      <button class="addc" id="add"><i>+</i>Add New<br>Member</button>
+    </div>
+    <div class="sec">Members <small id="cnt"></small></div>
+    <input class="search" id="q" type="search" placeholder="Search name or phone…">
+    <div class="chips" id="chips"></div>
+    <div class="list" id="list"></div>
+    <div class="note">Data is saved in this browser on this device.</div>
+  </div>
+
+  <div class="detail" id="detail">
+    <div class="top"><button class="circ" id="back" aria-label="Back">←</button><button class="circ" id="edit" aria-label="Edit">✎</button></div>
+    <div style="height:30px"></div>
+    <div class="glass dc">
+      <h2 id="dName"></h2><div class="sub" id="dSub"></div>
+      <span class="tag" id="dTag"></span>
+      <svg class="gauge" id="gauge" viewBox="0 0 220 125"></svg>
+      <div class="rows" id="rows"></div>
+    </div>
+    <a class="callbtn" id="call" href="#">📞&nbsp; Call member</a>
+    <button class="pill" id="renew">Renew membership <i>→</i></button>
+    
+  </div>
+
+  <div class="page show" id="boot"><div class="brand"><i class="logo">G</i>Gym Data</div><p class="lead" style="margin-top:30px">Loading…</p></div>
+  <div class="page" id="login">
+    <div class="brand"><i class="logo">G</i>Gym Data</div>
+    <h1>Welcome back</h1>
+    <p class="lead">Sign in to manage your gym members.</p>
+    <div class="glass tabs"><button class="tab on" id="tIn" type="button">Sign in</button><button class="tab" id="tUp" type="button">Create account</button></div>
+    <form id="lForm" novalidate>
+      <label>Email</label><input class="f" id="lEm" type="email" autocomplete="email" inputmode="email">
+      <label>Password</label><input class="f" id="lPw" type="password" autocomplete="current-password">
+      <div id="lCw" style="display:none"><label>Confirm password</label><input class="f" id="lPw2" type="password" autocomplete="new-password"></div>
+      <div class="err" id="lErr"></div>
+      <button class="pill" id="lGo" type="submit"><span id="lLabel">Sign in</span><i>→</i></button>
+    </form>
+    <button class="linkbtn" id="lForgot" type="button">Forgot password?</button>
+    <div class="or">or</div>
+    <button class="gbtn" id="gBtn" type="button"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
+  </div>
+  <div class="page" id="setup">
+    <div class="brand"><i class="logo">G</i>Gym Data</div>
+    <h1 id="sH">Tell us about you</h1>
+    <p class="lead" id="sWho"></p>
+    <form id="sForm" novalidate>
+      <label>Your name *</label><input class="f" id="oName" autocomplete="name">
+      <label>Gym name *</label><input class="f" id="oGym">
+      <div class="two"><div><label>Phone</label><input class="f" id="oPhone" type="tel"></div><div><label>City</label><input class="f" id="oCity"></div></div>
+      <div class="err" id="sErr"></div>
+      <button class="pill" type="submit"><span id="sGo">Continue</span><i>→</i></button>
+      <button class="ghost" type="button" id="sCancel" style="display:none">Cancel</button>
+    </form>
+  </div>
+
+  <input type="file" id="fGal" accept="image/*" hidden>
+  <input type="file" id="fCam" accept="image/*" capture="user" hidden>
+  <div class="veil" id="veil"></div>
+  <div class="sheet" id="pmenu">
+    <div class="grab"></div>
+    <h2>Owner photo</h2>
+    <button class="opt" id="oGal">🖼️&nbsp; Choose from gallery</button>
+    <button class="opt" id="oCam">📷&nbsp; Take a photo</button>
+    <button class="opt" id="oAdj" style="display:none">✂️&nbsp; Adjust current photo</button>
+    <button class="opt" id="oProf">✏️&nbsp; Edit my details</button>
+    <button class="opt" id="oOut">↪️&nbsp; Sign out</button>
+    <button class="opt" id="oRem">🗑️&nbsp; Remove photo</button>
+    <button class="opt can" id="oCan">Cancel</button>
+  </div>
+  <div class="crop" id="crop">
+    <h2>Adjust photo</h2>
+    <p>Drag to move · pinch or use the slider to zoom</p>
+    <div class="cwrap"><canvas id="cv" width="260" height="260"></canvas></div>
+    <div class="zrow"><span>−</span><input type="range" id="zoom" min="1" max="4" step="0.01" value="1"><span>+</span></div>
+    <button class="ghost" id="cReset">Reset</button>
+    <div class="cb"><button id="cCancel">Cancel</button><button class="go" id="cSave">Save photo</button></div>
+  </div>
+  <div class="sheet" id="sheet">
+    <div class="grab"></div>
+    <h2 id="sT">Add member</h2>
+    <label>Full name *</label><input class="f" id="name">
+    <div class="two"><div><label>Phone</label><input class="f" id="phone" type="tel"></div><div><label>Age</label><input class="f" id="age" type="number" min="1"></div></div>
+    <div class="two"><div><label>Start date *</label><input class="f" id="start" type="date"></div>
+    <div><label>Plan *</label><select class="f" id="plan"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></div></div>
+    <label>Fee paid (₹)</label><input class="f" id="fee" type="number" min="0">
+    <label>Notes</label><textarea class="f" id="notes" rows="2"></textarea>
+    <div class="btns"><button id="cancel">Cancel</button><button class="go" id="save">Save</button></div>
+    <button class="dl" id="del">Delete member</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var KEY="gym_members_v1",members=[],editId=null,openId=null,filter="all";
+  function $(i){return document.getElementById(i)}
+  function load(){try{members=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){members=[]}}
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(members))}catch(e){alert("Could not save data in this browser.")}}
+  function parse(d){var p=d.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+  function fmt(d){var z=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
+  function expiry(m){var s=parse(m.start),d=new Date(s.getFullYear(),s.getMonth()+(+m.plan),s.getDate());if(d.getDate()!==s.getDate())d=new Date(d.getFullYear(),d.getMonth(),0);return d}
+  function daysLeft(m){var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((expiry(m)-t)/864e5)}
+  function show(d){return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
+  function col(m,d){var f=frac(m,d);return d<=7||f<=.2?"#ff5252":f<=.5?"#ffc93c":"#3dff6e"}
+  function frac(m,d){return Math.max(0,Math.min(1,d/(m.plan*30.4)))}
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function byId(id){return members.find(function(x){return x.id===id})}
+
+  var FILTERS=[["all","All"],["soon","Expiring soon"],["active","Active"],["expired","Expired"]];
+  function renderChips(){var c=$("chips");c.textContent="";FILTERS.forEach(function(f){var b=el("button","chip"+(filter===f[0]?" on":""),f[1]);b.onclick=function(){filter=f[0];renderChips();render()};c.appendChild(b)})}
+
+  function ring(m,d){
+    var w=el("div","ring"),NS="http://www.w3.org/2000/svg",s=document.createElementNS(NS,"svg");s.setAttribute("viewBox","0 0 62 62");
+    var C=2*Math.PI*26;
+    function circle(stroke,off){var c=document.createElementNS(NS,"circle");c.setAttribute("cx",31);c.setAttribute("cy",31);c.setAttribute("r",26);c.setAttribute("fill","none");c.setAttribute("stroke-width",5);c.setAttribute("stroke",stroke);c.setAttribute("stroke-linecap","round");if(off!=null){c.setAttribute("stroke-dasharray",C);c.setAttribute("stroke-dashoffset",off)}return c}
+    s.appendChild(circle("rgba(255,255,255,.2)"));
+    var f=frac(m,d);if(f>0)s.appendChild(circle(col(m,d),C*(1-f)));
+    var t=el("div"),b=el("b",null,d<=0?Math.abs(d):d),u=el("span",null,d<0?"overdue":d===0?"today":"days");
+    t.appendChild(b);t.appendChild(u);w.appendChild(s);w.appendChild(t);return w;
+  }
+
+  function render(){
+    var q=$("q").value.trim().toLowerCase(),list=$("list");
+    var all=members.map(function(m){return{m:m,d:daysLeft(m)}});
+    $("sAll").textContent=all.length;
+    $("sAct").textContent=all.filter(function(x){return x.d>0}).length;
+    $("sSoon").textContent=all.filter(function(x){return x.d>0&&x.d<=7}).length;
+    $("sExp").textContent=all.filter(function(x){return x.d<=0}).length;
+    var rows=all.filter(function(x){
+      if(q&&(x.m.name+" "+(x.m.phone||"")).toLowerCase().indexOf(q)<0)return false;
+      if(filter==="soon")return x.d>0&&x.d<=7;if(filter==="active")return x.d>0;if(filter==="expired")return x.d<=0;return true;
+    }).sort(function(a,b){return a.d-b.d});
+    $("cnt").textContent=rows.length+" shown";
+    list.textContent="";
+    if(!rows.length){list.appendChild(el("div","empty",members.length?"No members match.":"No members yet. Tap “Add New Member” to start."));return}
+    rows.forEach(function(x){
+      var m=x.m,c=el("div","glass mc"),i=el("div","mi");
+      i.appendChild(el("h3",null,m.name));
+      i.appendChild(el("p",null,m.phone||"No phone"));
+      i.appendChild(el("p",null,"Expires "+show(expiry(m))));
+      c.appendChild(i);c.appendChild(ring(m,x.d));
+      c.onclick=function(){openDetail(m.id);push("member")};
+      list.appendChild(c);
+    });
+  }
+
+  function gauge(m,d){
+    var g=$("gauge"),NS="http://www.w3.org/2000/svg";g.textContent="";
+    var N=41,f=frac(m,d),cl=col(m,d);
+    for(var i=0;i<N;i++){
+      var a=Math.PI+Math.PI*i/(N-1),l=document.createElementNS(NS,"line"),on=i/(N-1)<=f&&f>0;
+      var r1=on?74:78,r2=90;
+      l.setAttribute("x1",110+r1*Math.cos(a));l.setAttribute("y1",110+r1*Math.sin(a));
+      l.setAttribute("x2",110+r2*Math.cos(a));l.setAttribute("y2",110+r2*Math.sin(a));
+      l.setAttribute("stroke",on?cl:"rgba(255,255,255,.3)");l.setAttribute("stroke-width",on?2.2:1.6);l.setAttribute("stroke-linecap","round");
+      g.appendChild(l);
+    }
+    var dot=document.createElementNS(NS,"circle"),a2=Math.PI+Math.PI*f;
+    dot.setAttribute("cx",110+68*Math.cos(a2));dot.setAttribute("cy",110+68*Math.sin(a2));dot.setAttribute("r",3.5);dot.setAttribute("fill",cl);g.appendChild(dot);
+    var n=document.createElementNS(NS,"text");n.setAttribute("class","n");n.setAttribute("x",110);n.setAttribute("y",96);n.textContent=d<=0?Math.abs(d):d;g.appendChild(n);
+    var l2=document.createElementNS(NS,"text");l2.setAttribute("class","l");l2.setAttribute("x",110);l2.setAttribute("y",116);
+    l2.textContent=d<0?"days overdue":d===0?"expires today":d===1?"day left":"days left";g.appendChild(l2);
+  }
+
+  function openDetail(id){
+    var m=byId(id);if(!m)return;openId=id;var d=daysLeft(m);
+    $("dName").textContent=m.name;
+    $("dSub").textContent=[m.age?m.age+" yrs":"",m.phone].filter(Boolean).join(" · ")||"Gym member";
+    var t=$("dTag");t.textContent=d<=0?"Expired":d<=7?"Ending soon":"Active";t.appendChild(el("i"));t.lastChild.style.background=col(m,d);
+    gauge(m,d);
+    var tel=(m.phone||"").replace(/[^\d+]/g,""),cl2=$("call");if(tel){cl2.href="tel:"+tel;cl2.style.display="flex"}else{cl2.removeAttribute("href");cl2.style.display="none"}
+    var rows=$("rows");rows.textContent="";
+    [["Started",show(parse(m.start))],["Expires",show(expiry(m))],["Plan",m.plan+(+m.plan===1?" month":" months")],["Fee paid",m.fee?"₹"+m.fee:"—"],["Phone",m.phone||"—"],["Notes",m.notes||"—"]].forEach(function(r){
+      var row=el("div","r");row.appendChild(el("span",null,r[0]));row.appendChild(el("b",null,r[1]));rows.appendChild(row)});
+    $("detail").classList.add("open");
+  }
+  $("back").onclick=function(){$("detail").classList.remove("open");openId=null;render();leave()};
+  
+  $("edit").onclick=function(){openSheet(openId)};
+  $("renew").onclick=function(){
+    var m=byId(openId);if(!m)return;
+    var ex=expiry(m),t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+    var base=ex>t?ex:t;
+    if(!confirm("Renew "+m.name+" for "+m.plan+" month(s), starting "+show(base)+"?"))return;
+    m.start=fmt(base);persist();openDetail(m.id);render();
+  };
+
+  function openSheet(id){
+    editId=id||null;var m=id?byId(id):null;
+    $("sT").textContent=m?"Edit member":"Add new member";
+    $("name").value=m?m.name:"";$("phone").value=m&&m.phone||"";$("age").value=m&&m.age||"";
+    $("start").value=m?m.start:fmt(new Date());$("plan").value=m?m.plan:"1";$("fee").value=m&&m.fee||"";$("notes").value=m&&m.notes||"";
+    $("del").style.display=m?"":"none";
+    $("veil").classList.add("open");$("sheet").classList.add("open");push("form");
+  }
+  function closeSheet(){$("veil").classList.remove("open");$("sheet").classList.remove("open");$("pmenu").classList.remove("open")}
+  $("add").onclick=function(){openSheet()};
+  $("cancel").onclick=dismiss;$("veil").onclick=dismiss;
+  $("save").onclick=function(){
+    var name=$("name").value.trim(),start=$("start").value;
+    if(!name||!start){alert("Please enter name and start date.");return}
+    var rec={name:name,phone:$("phone").value.trim(),age:$("age").value,start:start,plan:$("plan").value,fee:$("fee").value,notes:$("notes").value.trim()};
+    if(editId){Object.assign(byId(editId),rec)}else{rec.id="m"+Date.now();members.push(rec)}
+    persist();closeSheet();render();if(editId&&openId)openDetail(openId);leave();
+  };
+  $("del").onclick=function(){
+    if(!confirm("Delete this member permanently?"))return;
+    members=members.filter(function(x){return x.id!==editId});persist();closeSheet();
+    $("detail").classList.remove("open");openId=null;render();leaveAll();
+  };
+  $("q").oninput=render;
+  var PK="gym_owner_photo";
+  function paint(){var u="";try{u=localStorage.getItem(PK)||""}catch(e){}var a=$("avatar");a.style.backgroundImage=u?"url('"+u+"')":"";a.textContent=u?"":"👤";$("oRem").style.display=u?"":"none"}
+  function pick(file){if(!file)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,700/Math.max(im.width,im.height)),sc=document.createElement("canvas");sc.width=Math.round(im.width*m);sc.height=Math.round(im.height*m);sc.getContext("2d").drawImage(im,0,0,sc.width,sc.height);closeSheet();openCrop(sc)};im.onerror=function(){alert("Could not read that image.")};im.src=r.result};r.readAsDataURL(file)}
+  $("avatar").onclick=function(){paint();var has="";try{has=localStorage.getItem(PK2)||""}catch(e){}$("oAdj").style.display=has&&$("oRem").style.display!=="none"?"":"none";$("veil").classList.add("open");$("pmenu").classList.add("open");push("photo")};
+  $("oGal").onclick=function(){$("fGal").click()};
+  $("oCam").onclick=function(){$("fCam").click()};
+  $("fGal").onchange=function(){pick(this.files[0]);this.value=""};
+  $("fCam").onchange=function(){pick(this.files[0]);this.value=""};
+  $("oRem").onclick=function(){try{localStorage.removeItem(PK);localStorage.removeItem(PK2)}catch(e){}paint();dismiss()};
+  $("oCan").onclick=dismiss;
+  var PK2="gym_owner_photo_src",V=260,cimg=null,cz=1,cx=0,cy=0,cb=1,cv=$("cv"),cc=cv.getContext("2d"),ptrs={},pd=0;
+  function cdim(){var s=cb*cz;return{w:cimg.width*s,h:cimg.height*s}}
+  function cdraw(){var d=cdim(),mx=Math.max(0,(d.w-V)/2),my=Math.max(0,(d.h-V)/2);cx=Math.max(-mx,Math.min(mx,cx));cy=Math.max(-my,Math.min(my,cy));cc.clearRect(0,0,V,V);cc.drawImage(cimg,V/2-d.w/2+cx,V/2-d.h/2+cy,d.w,d.h)}
+  function setZ(z){cz=Math.max(1,Math.min(4,z));$("zoom").value=cz;cdraw()}
+  function openCrop(im){cimg=im;cb=Math.max(V/im.width,V/im.height);cz=1;cx=cy=0;$("zoom").value=1;cdraw();$("crop").classList.add("open");if(st[st.length-1]==="photo")swap("adjust");else push("adjust")}
+  cv.onpointerdown=function(e){cv.setPointerCapture(e.pointerId);ptrs[e.pointerId]={x:e.clientX,y:e.clientY};pd=0};
+  cv.onpointermove=function(e){var p=ptrs[e.pointerId];if(!p)return;var ids=Object.keys(ptrs);
+    if(ids.length===2){p.x=e.clientX;p.y=e.clientY;var a=ptrs[ids[0]],b=ptrs[ids[1]],d=Math.hypot(a.x-b.x,a.y-b.y);if(pd)setZ(cz*d/pd);pd=d}
+    else{var S=window.__s||1;cx+=(e.clientX-p.x)/S;cy+=(e.clientY-p.y)/S;p.x=e.clientX;p.y=e.clientY;cdraw()}};
+  cv.onpointerup=cv.onpointercancel=function(e){delete ptrs[e.pointerId];pd=0};
+  cv.onwheel=function(e){e.preventDefault();setZ(cz*(e.deltaY<0?1.08:.92))};
+  $("zoom").oninput=function(){setZ(+this.value)};
+  $("cReset").onclick=function(){cx=cy=0;setZ(1)};
+  $("cCancel").onclick=function(){$("crop").classList.remove("open");leave()};
+  $("cSave").onclick=function(){var S=240,k=S/V,c=document.createElement("canvas");c.width=c.height=S;var d=cdim();c.getContext("2d").drawImage(cimg,(V/2-d.w/2+cx)*k,(V/2-d.h/2+cy)*k,d.w*k,d.h*k);
+    try{localStorage.setItem(PK,c.toDataURL("image/jpeg",.88));if(cimg.toDataURL)localStorage.setItem(PK2,cimg.toDataURL("image/jpeg",.85))}catch(e){alert("Could not save the photo.")}paint();$("crop").classList.remove("open");leave()};
+  $("oAdj").onclick=function(){var u="";try{u=localStorage.getItem(PK2)||""}catch(e){}if(!u)return;var im=new Image();im.onload=function(){closeSheet();openCrop(im)};im.src=u};
+  function fit(){var s=innerWidth>=430?Math.min((innerWidth-16)/390,(innerHeight-16)/844,1):1;window.__s=s;document.documentElement.style.setProperty("--s",s)}
+  addEventListener("resize",fit);fit();
+  var st=[],H=true;
+  function push(n){st.push(n);try{history.pushState({d:st.length},"")}catch(e){H=false}}
+  function swap(n){st[st.length-1]=n;try{history.replaceState({d:st.length},"")}catch(e){}}
+  function leave(){if(!st.length)return;if(H){try{history.back();return}catch(e){H=false}}st.pop();sync(st[st.length-1]||"")}
+  function leaveAll(){if(!st.length)return;if(H){try{history.go(-st.length);return}catch(e){H=false}}st=[];sync("")}
+  function dismiss(){closeSheet();leave()}
+  function sync(h){if(editing&&h!=="setup"){editing=false;$("setup").classList.remove("show")}
+    if(h!=="adjust")$("crop").classList.remove("open");
+    if(h==="photo"){$("veil").classList.add("open");$("pmenu").classList.add("open");$("sheet").classList.remove("open")}
+    else{$("pmenu").classList.remove("open");if(h==="form"){$("veil").classList.add("open");$("sheet").classList.add("open")}else{$("sheet").classList.remove("open");$("veil").classList.remove("open")}}
+    if(h===""||h==="photo"||h==="adjust"){if(openId||$("detail").classList.contains("open")){$("detail").classList.remove("open");openId=null;render()}}
+    else if(h==="member"&&openId)openDetail(openId);
+  }
+  addEventListener("popstate",function(e){var d=(e.state&&e.state.d)||0;while(st.length>d)st.pop();sync(st[st.length-1]||"")});
+  try{history.replaceState({d:0},"")}catch(e){H=false}
+  renderChips();render();paint();
+
+  /* ===== Firebase login ===== */
+  var FIREBASE_CONFIG={
+    apiKey:"AIzaSyDKvkGnRKjFWY6ysyLh9IuSHDpHFYJv4I4",
+    authDomain:"gym-app-7bc62.firebaseapp.com",
+    projectId:"gym-app-7bc62",
+    appId:"1:341976180302:web:fb59ab81bd2fe19c5d051f"
+  };
+  var auth=null,user=null,editing=false,mode="in",LEG="gym_legacy_claimed";
+  var NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  function FA(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication}
+  function showPage(id){["boot","login","setup"].forEach(function(p){$(p).classList.toggle("show",p===id)})}
+  function profile(){try{return JSON.parse(localStorage.getItem("gym_owner_profile_"+user.uid)||"null")}catch(e){return null}}
+  function applyProfile(p){var h=$("hi");h.textContent="";h.appendChild(document.createTextNode("Hi "+((p&&p.name)||"Owner").split(" ")[0]+","));h.appendChild(el("b",null,(p&&p.gym)||"Welcome!"))}
+  function note(t,ok){var e=$("lErr");e.style.color=ok?"#8dffa9":"#ff9a9a";e.textContent=t||""}
+  function busy(b){$("lGo").disabled=b;$("gBtn").disabled=b}
+  var MSG={"auth/invalid-email":"That email address doesn't look right.","auth/missing-password":"Enter your password.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/email-already-in-use":"An account with this email already exists. Try signing in.","auth/weak-password":"Use a password with at least 6 characters.","auth/too-many-requests":"Too many attempts. Wait a moment and try again.","auth/network-request-failed":"No internet connection.","auth/unauthorized-domain":"This website address isn't allowed in your Firebase project. Add it under Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"This sign-in method isn't turned on in Firebase yet."};
+  function msg(e){return MSG[e&&e.code]||"Something went wrong. Please try again."}
+  function setMode(m){mode=m;$("tIn").classList.toggle("on",m==="in");$("tUp").classList.toggle("on",m==="up");$("lCw").style.display=m==="up"?"":"none";$("lLabel").textContent=m==="up"?"Create account":"Sign in";$("lForgot").style.display=m==="in"?"":"none";$("lPw").autocomplete=m==="up"?"new-password":"current-password";note("")}
+  $("tIn").onclick=function(){setMode("in")};
+  $("tUp").onclick=function(){setMode("up")};
+  $("lForm").onsubmit=function(e){
+    e.preventDefault();if(!auth)return;
+    var em=$("lEm").value.trim(),pw=$("lPw").value;
+    if(mode==="up"&&pw!==$("lPw2").value){note("Passwords don't match.");return}
+    busy(true);note("");
+    (mode==="up"?auth.createUserWithEmailAndPassword(em,pw):auth.signInWithEmailAndPassword(em,pw))
+      .catch(function(er){note(msg(er))}).then(function(){busy(false)});
+  };
+  $("lForgot").onclick=function(){
+    if(!auth)return;var em=$("lEm").value.trim();
+    if(!em){note("Enter your email above first.");return}
+    auth.sendPasswordResetEmail(em).then(function(){note("Reset link sent. Check your inbox.",true)}).catch(function(er){note(msg(er))});
+  };
+  $("gBtn").onclick=function(){
+    if(!auth)return;
+    if(NATIVE){
+      var fa=FA();if(!fa){note("Google sign-in is not available in this build.");return}
+      busy(true);note("");
+      fa.signInWithGoogle().then(function(r){
+        var t=r&&r.credential&&r.credential.idToken;if(!t)throw{code:"x"};
+        return auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t));
+      }).catch(function(er){
+        var m=String((er&&(er.message||er.code))||"");
+        if(!/cancel/i.test(m))note("Google sign-in failed. Please try again.");
+      }).then(function(){busy(false)});
+      return;
+    }
+    var pr=new firebase.auth.GoogleAuthProvider();busy(true);note("");
+    auth.signInWithPopup(pr).catch(function(er){
+      if(er.code==="auth/popup-blocked"||er.code==="auth/operation-not-supported-in-this-environment")return auth.signInWithRedirect(pr);
+      if(er.code!=="auth/popup-closed-by-user"&&er.code!=="auth/cancelled-popup-request")note(msg(er));
+    }).then(function(){busy(false)});
+  };
+  function openSetup(edit){
+    editing=edit;var p=profile()||{};
+    $("oName").value=p.name||(user.displayName||"");$("oGym").value=p.gym||"";$("oPhone").value=p.phone||"";$("oCity").value=p.city||"";
+    $("sH").textContent=edit?"Edit your details":"Tell us about you";
+    $("sWho").textContent="Signed in as "+(user.email||"your account")+". These details appear on your home screen.";
+    $("sGo").textContent=edit?"Save":"Continue";$("sCancel").style.display=edit?"":"none";$("sErr").textContent="";
+    showPage("setup");
+  }
+  $("sForm").onsubmit=function(e){
+    e.preventDefault();
+    var n=$("oName").value.trim(),g=$("oGym").value.trim();
+    if(!n||!g){$("sErr").textContent="Please enter your name and gym name.";return}
+    var p={name:n,gym:g,phone:$("oPhone").value.trim(),city:$("oCity").value.trim()};
+    try{localStorage.setItem("gym_owner_profile_"+user.uid,JSON.stringify(p))}catch(er){$("sErr").textContent="Could not save in this browser.";return}
+    $("sErr").textContent="";applyProfile(p);
+    if(editing)leave();else showPage("home");
+  };
+  $("sCancel").onclick=function(){leave()};
+  $("oProf").onclick=function(){closeSheet();swap("setup");openSetup(true)};
+  $("oOut").onclick=function(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
+  function enter(u){
+    user=u;KEY="gym_members_v1_"+u.uid;PK="gym_owner_photo_"+u.uid;PK2="gym_owner_photo_src_"+u.uid;
+    try{if(!localStorage.getItem(LEG)){localStorage.setItem(LEG,u.uid);
+      var a=localStorage.getItem("gym_members_v1"),b=localStorage.getItem("gym_owner_photo"),c=localStorage.getItem("gym_owner_photo_src");
+      if(a&&!localStorage.getItem(KEY))localStorage.setItem(KEY,a);if(b)localStorage.setItem(PK,b);if(c)localStorage.setItem(PK2,c)}}catch(e){}
+    st=[];filter="all";$("q").value="";load();renderChips();render();paint();
+    var p=profile();
+    if(p){applyProfile(p);showPage("home")}else openSetup(false);
+  }
+  function leaveSession(){
+    user=null;st=[];editing=false;closeSheet();$("detail").classList.remove("open");openId=null;members=[];render();
+    $("lPw").value="";$("lPw2").value="";setMode("in");showPage("login");
+  }
+  function initAuth(){
+    if(!window.firebase||!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.indexOf("YOUR_")===0){
+      showPage("login");busy(true);note("Firebase isn't set up yet. Paste your Firebase config into FIREBASE_CONFIG in this file.");return;
+    }
+    try{
+      firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();
+      if(!NATIVE)auth.getRedirectResult().catch(function(er){note(msg(er))});
+      auth.onAuthStateChanged(function(u){if(u)enter(u);else leaveSession()});
+    }catch(e){showPage("login");busy(true);note("Could not start Firebase. Check your config.")}
+  }
+  initAuth();
+})();
+</script>
+</body>
+</html>

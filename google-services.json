@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "341976180302",
+    "project_id": "gym-app-7bc62",
+    "storage_bucket": "gym-app-7bc62.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:341976180302:android:8547b96ae73a8d715d051f",
+        "android_client_info": {
+          "package_name": "com.gymdata.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "341976180302-d2s2gt3l1krcj1oadjifj6jqqnstf14f.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.gymdata.app",
+            "certificate_hash": "73abb80ff7c06bc3d6888c26de6520ce7d74dd53"
+          }
+        },
+        {
+          "client_id": "341976180302-tvoosoc2rbtr7erlj939gogvml6st3at.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0gpzZ2va67VKYPtrxVGVg2o6yWjBGrcA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "341976180302-tvoosoc2rbtr7erlj939gogvml6st3at.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
