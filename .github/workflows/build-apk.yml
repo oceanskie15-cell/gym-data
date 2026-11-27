@@ -47,6 +47,15 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk out/GymData-full.apk
 
+      # Error 10 (DEVELOPER_ERROR) = the key that signed the APK is not the key registered in Firebase
+      - name: Check APK signing key vs Firebase
+        run: |
+          APK_SHA=$(keytool -printcert -jarfile out/GymData-full.apk | grep 'SHA1:' | head -1 | sed 's/.*SHA1: *//' | tr -d ':' | tr 'A-F' 'a-f')
+          JSON_SHA=$(grep -o '"certificate_hash": *"[0-9a-fA-F]*"' google-services.json | head -1 | sed 's/.*"\([0-9a-fA-F]*\)"/\1/' | tr 'A-F' 'a-f')
+          echo "APK is signed with SHA-1:        $APK_SHA"
+          echo "google-services.json has SHA-1:  $JSON_SHA"
+          if [ "$APK_SHA" = "$JSON_SHA" ]; then echo "MATCH"; else echo "MISMATCH - this causes Google sign-in error 10"; fi
+
       - name: Confirm Google library is in the build
         run: |
           cd android
