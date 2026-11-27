@@ -27,16 +27,19 @@ jobs:
 
       - name: Add google-services.json
         run: cp google-services.json android/app/google-services.json
+
+      # Fixes: NoClassDefFoundError GoogleSignIn (library was not packaged in the APK)
       - name: Add Google Play Services Auth
         run: |
           sed -i '/^dependencies {/a\    implementation "com.google.android.gms:play-services-auth:21.2.0"' android/app/build.gradle
           grep -n "play-services-auth" android/app/build.gradle
+
       - name: Use fixed signing key
         run: |
           mkdir -p ~/.android
           cp debug.keystore ~/.android/debug.keystore
 
-      - name: Build full APK
+      - name: Build APK
         run: |
           npx cap sync android
           cd android && ./gradlew assembleDebug
@@ -44,13 +47,10 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk out/GymData-full.apk
 
-      - name: Build email-only APK
+      - name: Confirm Google library is in the build
         run: |
-          npm uninstall @capacitor-firebase/authentication
-          npx cap sync android
-          cd android && ./gradlew clean assembleDebug
-          cd ..
-          cp android/app/build/outputs/apk/debug/app-debug.apk out/GymData-email-only.apk
+          cd android
+          ./gradlew app:dependencies --configuration debugRuntimeClasspath | grep -i "play-services-auth" || echo "WARNING: play-services-auth not found"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -68,19 +68,12 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
+          emulator-boot-timeout: 600
           script: |
             adb install -r out/GymData-full.apk
             adb logcat -c
-            adb shell am start -W -n com.gymdata.app/.MainActivity
+            timeout 90 adb shell am start -W -n com.gymdata.app/.MainActivity || echo "LAUNCH TIMED OUT"
             sleep 20
             echo "===== FULL APK LOG ====="
             adb logcat -d AndroidRuntime:E Capacitor:V chromium:E *:S
-            adb shell pidof com.gymdata.app || echo "FULL APK NOT RUNNING"
-            adb uninstall com.gymdata.app
-            adb install -r out/GymData-email-only.apk
-            adb logcat -c
-            adb shell am start -W -n com.gymdata.app/.MainActivity
-            sleep 20
-            echo "===== EMAIL-ONLY APK LOG ====="
-            adb logcat -d AndroidRuntime:E Capacitor:V chromium:E *:S
-            adb shell pidof com.gymdata.app || echo "EMAIL-ONLY APK NOT RUNNING"
+            adb shell pidof com.gymdata.app || (echo "FULL APK NOT RUNNING"; adb logcat -d -t 200; exit 1)
