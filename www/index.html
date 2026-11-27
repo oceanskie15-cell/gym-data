@@ -418,11 +418,14 @@ button[disabled]{opacity:.55;cursor:default}
       var fa=FA();if(!fa){note("Google sign-in is not available in this build.");return}
       busy(true);note("");
       fa.signInWithGoogle().then(function(r){
-        var t=r&&r.credential&&r.credential.idToken;if(!t)throw{code:"x"};
+        var t=r&&r.credential&&r.credential.idToken;if(!t)throw{code:"no-id-token",message:"Google did not return an ID token"};
         return auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(t));
       }).catch(function(er){
         var m=String((er&&(er.message||er.code))||"");
-        if(!/cancel/i.test(m))note("Google sign-in failed. Please try again.");
+        if(/cancel/i.test(m))return;
+        var code=er&&er.code?String(er.code):"";
+        var detail=MSG[code]||m||JSON.stringify(er);
+        note("Google sign-in failed"+(code?" ["+code+"]":"")+": "+detail);
       }).then(function(){busy(false)});
       return;
     }
