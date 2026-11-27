@@ -41,7 +41,7 @@ jobs:
           mkdir -p out
           cp android/app/build/outputs/apk/debug/app-debug.apk out/GymData-full.apk
 
-      - name: Build email-only APK (no Google plugin)
+      - name: Build email-only APK
         run: |
           npm uninstall @capacitor-firebase/authentication
           npx cap sync android
@@ -53,3 +53,31 @@ jobs:
         with:
           name: GymData-apks
           path: out/
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          script: |
+            adb install -r out/GymData-full.apk
+            adb logcat -c
+            adb shell am start -W -n com.gymdata.app/.MainActivity
+            sleep 20
+            echo "===== FULL APK LOG ====="
+            adb logcat -d AndroidRuntime:E Capacitor:V chromium:E *:S
+            adb shell pidof com.gymdata.app || echo "FULL APK NOT RUNNING"
+            adb uninstall com.gymdata.app
+            adb install -r out/GymData-email-only.apk
+            adb logcat -c
+            adb shell am start -W -n com.gymdata.app/.MainActivity
+            sleep 20
+            echo "===== EMAIL-ONLY APK LOG ====="
+            adb logcat -d AndroidRuntime:E Capacitor:V chromium:E *:S
+            adb shell pidof com.gymdata.app || echo "EMAIL-ONLY APK NOT RUNNING"
