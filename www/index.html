@@ -40,6 +40,17 @@ html,body{overflow:hidden}
 .xt tr.t td{background:#e3f3e6;font-weight:700}
 .xt td.n{text-align:right}
 .xt td{max-width:96px;overflow:hidden;text-overflow:ellipsis}
+.subc{padding:14px 18px;margin:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.subc b{display:block;font-size:14px;font-weight:600}.subc span{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.subc.warn{border-color:rgba(255,194,74,.6)}.subc.warn b{color:var(--amber)}
+.subc button{flex:none;border:0;background:#fff;color:#07102a;border-radius:999px;padding:9px 14px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+#paywall{z-index:49}
+.upibox{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;margin-top:6px;font-size:14px}
+.upibox b{font-weight:600;overflow-wrap:anywhere}.upibox button{flex:none;border:1px solid var(--line);background:var(--glass2);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:12px;cursor:pointer}
+.mini{border:1px solid var(--line);background:var(--glass2);color:#fff;border-radius:999px;padding:7px 12px;font:inherit;font-size:12px;cursor:pointer}
+.ac{padding:12px 14px}.ac h3{margin:0;font-size:15px;font-weight:600}.ac p{margin:2px 0 0;font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.ac .stx{font-size:12px;font-weight:500;margin-top:6px}
+.ac .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .toast{position:absolute;left:50%;bottom:100px;transform:translateX(-50%);z-index:95;background:#fff;color:#07102a;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s;white-space:nowrap}
 .toast.on{opacity:1}
 .detail{z-index:30}.veil{z-index:40}.sheet{z-index:41}
@@ -178,6 +189,7 @@ button[disabled]{opacity:.55;cursor:default}
       <div><span>Total income</span><b id="incV">₹ ••••••</b></div>
       <button class="eyeb" id="incEye" type="button" aria-label="Show income"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button>
     </div>
+    <div class="glass subc" id="subCard" style="display:none"><div><b id="subT"></b><span id="subS"></span></div><button type="button" id="subBtn">Subscribe</button></div>
     <div class="sec">Overview</div>
     <div class="stg">
       <div class="glass sc wide"><b id="dTot">0</b><span>Total members</span></div>
@@ -289,6 +301,28 @@ button[disabled]{opacity:.55;cursor:default}
     </div>
   </div>
 
+  <div class="page" id="paywall">
+    <div class="brand"><i class="logo">G</i>Gym Data</div>
+    <h1 id="pwH">Your free trial has ended</h1>
+    <p class="lead" id="pwLead"></p>
+    <div class="glass upibox"><div><span style="font-size:11px;color:var(--muted);display:block">UPI ID</span><b id="pwUpi"></b></div><button type="button" id="pwCopy">Copy</button></div>
+    <button class="pill" id="pwPay" type="button">Pay ₹29 with UPI app<i>→</i></button>
+    <button class="ghost" id="pwWa" type="button">💬&nbsp; Send payment screenshot on WhatsApp</button>
+    <p class="rdhint" id="pwNote">After you pay, send the screenshot. Your account is switched on once we confirm it, and this screen closes by itself.</p>
+    <button class="ghost" id="pwClose" type="button" style="display:none">Close</button>
+    <div id="pwLockBtns"><button class="linkbtn" id="pwOut" type="button">Sign out</button><button class="linkbtn" id="pwDel" type="button" style="color:#ff9a9a">Delete my account</button></div>
+  </div>
+
+  <div class="page" id="admin">
+    <div class="brand"><i class="logo">G</i>Customers</div>
+    <div style="display:flex;gap:10px;margin-top:16px"><button class="ghost" id="adBack" type="button" style="margin:0">← Back</button><button class="ghost" id="adRef" type="button" style="margin:0">↻ Refresh</button></div>
+    <div class="glass ov" style="margin-top:14px"><div class="grid" style="grid-template-columns:repeat(4,1fr)">
+      <div class="st"><b id="adT">0</b><span>Total</span></div><div class="st"><b id="adP" style="color:var(--green)">0</b><span>Paid</span></div>
+      <div class="st"><b id="adR" style="color:var(--amber)">0</b><span>Trial</span></div><div class="st"><b id="adE" style="color:var(--red)">0</b><span>Expired</span></div></div></div>
+    <input class="search" id="adQ" type="search" placeholder="Search name, gym, email or phone…" style="margin-top:14px">
+    <div class="list" id="adList" style="margin-top:12px"></div>
+  </div>
+
   <input type="file" id="fGal" accept="image/*" hidden>
   <input type="file" id="fCam" accept="image/*" capture="user" hidden>
   <div class="legal" id="legal"><div class="lb"><b id="legalT">Terms &amp; Privacy</b><button type="button" id="legalX">Close</button></div><iframe id="legalF" title="Terms and Privacy"></iframe>
@@ -306,6 +340,7 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="opt" id="oProf">✏️&nbsp; Edit my details</button>
     <button class="opt" id="oOut">↪️&nbsp; Sign out</button>
     <button class="opt" id="oRem">🗑️&nbsp; Remove photo</button>
+    <button class="opt" id="oAdmin" style="display:none">🛠️&nbsp; Admin: customers</button>
     <button class="opt" id="oPriv">🔒&nbsp; Privacy Policy &amp; Terms</button>
     <button class="opt danger" id="oDel">⚠️&nbsp; Delete my account</button>
     <button class="opt can" id="oCan">Cancel</button>
@@ -840,6 +875,8 @@ button[disabled]{opacity:.55;cursor:default}
     if(cl("legal","show")){$("legalX").click();return}
     if(cl("crop","open")){$("cCancel").click();return}
     if(cl("delacct","show")){if(delBusy)return;if($("dDone").style.display!=="none")return;$("dCancel").click();return}
+    if(cl("admin","show")){$("adBack").click();return}
+    if(cl("paywall","show")){if(payMode==="lock"){try{Capacitor.Plugins.App.exitApp()}catch(x){}}else $("pwClose").click();return}
     if(cl("pmenu","open")||cl("sheet","open")||cl("dlSheet","open")){dismiss();return}
     if(cl("detail","open")){$("back").click();return}
     if(cl("setup","show")&&$("sCancel").style.display!=="none"){$("sCancel").click();return}
@@ -877,7 +914,7 @@ button[disabled]{opacity:.55;cursor:default}
       var refs=qs.docs.map(function(d){return d.ref}),chunks=[];
       for(var i=0;i<refs.length;i+=400)chunks.push(refs.slice(i,i+400));
       return chunks.reduce(function(p,c){return p.then(function(){var b=db.batch();c.forEach(function(r){b.delete(r)});return b.commit()})},Promise.resolve());
-    }).then(function(){return uref().delete()});
+    }).then(function(){return uref().delete()}).then(function(){return db.collection("subscriptions").doc(user.uid).delete().catch(function(){})});
   }
   function delFail(er){
     var code=(er&&er.code)||"",m=String((er&&(er.message||er.code))||""),t;
@@ -934,13 +971,130 @@ button[disabled]{opacity:.55;cursor:default}
     if(!n||!g){$("sErr").textContent="Please enter your name and gym name.";return}
     if(!readAll||!$("oTerms").checked){$("sErr").textContent="Please read and accept the Terms & Conditions and Privacy Policy to continue.";return}
     var p={name:n,gym:g,phone:$("oPhone").value.trim(),city:$("oCity").value.trim(),terms:true};
-    prof=p;uref().set({profile:p},{merge:true}).catch(fail);
+    prof=p;uref().set({profile:p},{merge:true}).catch(fail);pushSubProfile();
     $("sErr").textContent="";applyProfile(p);
     if(editing)leave();else showPage("home");
   };
   $("sCancel").onclick=function(){leave()};
   $("oProf").onclick=function(){closeSheet();swap("setup");openSetup(true)};
   $("oOut").onclick=function(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
+  /* ===== Subscription: free trial + manual UPI payments ===== */
+  var ADMIN_EMAIL="rishabhmanik18@gmail.com",PRICE=29,TRIAL_DAYS=7,PAY_UPI="devraj2000@fam",PAY_WA="9991277725";
+  var sub=null,subOff=0,subUnsub=null,payMode="";
+  function isAdminUser(){return !!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL&&user.emailVerified)}
+  function nowMs(){return Date.now()+subOff}
+  function infoOf(x){
+    if(!x||!x.createdAt||!x.createdAt.toMillis)return{state:"load"};
+    var te=x.createdAt.toMillis()+TRIAL_DAYS*864e5,pd=x.paidUntil&&x.paidUntil.toMillis?x.paidUntil.toMillis():0,n=nowMs();
+    if(pd>n)return{state:"paid",end:pd,days:Math.ceil((pd-n)/864e5)};
+    if(te>n)return{state:"trial",end:te,days:Math.ceil((te-n)/864e5)};
+    return{state:"expired",end:Math.max(pd,te),paidBefore:pd>0};
+  }
+  function subRef(){return db.collection("subscriptions").doc(user.uid)}
+  function pushSubProfile(){
+    if(!db||!user||!prof)return;
+    subRef().set({name:prof.name||"",gym:prof.gym||"",phone:prof.phone||"",email:user.email||""},{merge:true}).catch(function(){});
+  }
+  function startSub(u){
+    if(subUnsub){subUnsub();subUnsub=null}sub=null;subOff=0;
+    var ref=db.collection("subscriptions").doc(u.uid);
+    ref.get().then(function(d){
+      if(!d.exists)return ref.set({createdAt:firebase.firestore.FieldValue.serverTimestamp(),email:u.email||""});
+    }).catch(function(er){console.error(er)}).then(function(){
+      if(user!==u)return;
+      subUnsub=ref.onSnapshot(function(d){sub=d.exists?d.data({serverTimestamps:"estimate"}):null;applySub()},function(er){console.error(er)});
+      pushSubProfile();
+      var r=uref();
+      r.set({ping:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).then(function(){return r.get({source:"server"})}).then(function(d){
+        var pg=d.data().ping;if(pg&&pg.toMillis){subOff=pg.toMillis()-Date.now();applySub()}
+      }).catch(function(){});
+    });
+  }
+  function stopSub(){if(subUnsub){subUnsub();subUnsub=null}sub=null;subOff=0;payMode="";$("paywall").classList.remove("show");$("subCard").style.display="none"}
+  function showPay(mode,i){
+    payMode=mode;
+    $("pwH").textContent=mode==="lock"?(i&&i.paidBefore?"Your subscription has ended":"Your free trial has ended"):"Subscribe to Gym Data";
+    $("pwLead").textContent=mode==="lock"
+      ?"To keep using Gym Data, pay ₹"+PRICE+" per month by UPI. Your members and data are safe and will be here as soon as you renew."
+      :"Gym Data costs ₹"+PRICE+" per month. Pay by UPI and send us the screenshot to add a month to your account.";
+    $("pwUpi").textContent=PAY_UPI;$("pwPay").firstChild.textContent="Pay ₹"+PRICE+" with UPI app";
+    $("pwClose").style.display=mode==="lock"?"none":"";$("pwLockBtns").style.display=mode==="lock"?"":"none";
+    $("paywall").classList.add("show");
+  }
+  function applySub(){
+    var i=infoOf(sub),adm=isAdminUser(),c=$("subCard");
+    $("oAdmin").style.display=adm?"":"none";
+    if(!adm&&i.state==="expired"){showPay("lock",i)}
+    else if(payMode==="lock"){payMode="";$("paywall").classList.remove("show")}
+    if(adm||i.state==="load"||i.state==="expired"){c.style.display="none";return}
+    var warn=i.days<=5;
+    c.style.display="";c.classList.toggle("warn",warn);
+    $("subT").textContent=i.state==="trial"?"Free trial":"Subscription active";
+    $("subS").textContent=(i.state==="trial"?"Ends ":"Valid until ")+fd(new Date(i.end-1))+" · "+i.days+(i.days===1?" day":" days")+" left";
+    $("subBtn").textContent=i.state==="trial"?"Subscribe":"Renew";
+    $("subBtn").style.display=(i.state==="trial"||warn)?"":"none";
+  }
+  $("subBtn").onclick=function(){showPay("renew")};
+  $("pwClose").onclick=function(){payMode="";$("paywall").classList.remove("show")};
+  $("pwCopy").onclick=function(){
+    var t=PAY_UPI;
+    try{navigator.clipboard.writeText(t).then(function(){toast("UPI ID copied")},function(){prompt("Copy this UPI ID",t)})}catch(e){prompt("Copy this UPI ID",t)}
+  };
+  $("pwPay").onclick=function(){
+    location.href="upi://pay?pa="+encodeURIComponent(PAY_UPI)+"&pn="+encodeURIComponent("Gym Data")+"&am="+PRICE+"&cu=INR&tn="+encodeURIComponent("Gym Data subscription");
+  };
+  $("pwWa").onclick=function(){
+    var t="Hi, I have paid ₹"+PRICE+" for Gym Data.\nAccount: "+((user&&user.email)||"")+"\nGym: "+((prof&&prof.gym)||"");
+    window.open("https://wa.me/"+PAY_WA+"?text="+encodeURIComponent(t),"_blank");
+  };
+  $("pwOut").onclick=function(){$("paywall").classList.remove("show");payMode="";if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
+  $("pwDel").onclick=function(){push("delete");openDelete()};
+  /* ---- admin: customers ---- */
+  var adRows=[];
+  function adStatus(r){
+    var n=nowMs(),pd=r.paidUntil||0,te=r.createdAt?r.createdAt+TRIAL_DAYS*864e5:0;
+    if(pd>n)return{k:"paid",t:"Paid until "+fd(new Date(pd-1))+" · "+Math.ceil((pd-n)/864e5)+" days",c:"#3dff6e"};
+    if(te>n)return{k:"trial",t:"Trial ends "+fd(new Date(te-1))+" · "+Math.ceil((te-n)/864e5)+" days",c:"#ffc24a"};
+    return{k:"exp",t:"Expired on "+fd(new Date(Math.max(pd,te)-1)),c:"#ff6b6b"};
+  }
+  function adRender(){
+    var q=$("adQ").value.trim().toLowerCase(),L=$("adList"),cnt={paid:0,trial:0,exp:0};
+    adRows.forEach(function(r){cnt[adStatus(r).k]++});
+    $("adT").textContent=adRows.length;$("adP").textContent=cnt.paid;$("adR").textContent=cnt.trial;$("adE").textContent=cnt.exp;
+    L.textContent="";
+    var rows=adRows.filter(function(r){return!q||((r.gym||"")+" "+(r.name||"")+" "+(r.email||"")+" "+(r.phone||"")).toLowerCase().indexOf(q)>=0});
+    if(!rows.length){L.appendChild(el("div","empty",adRows.length?"No match.":"No customers yet."));return}
+    rows.forEach(function(r){
+      var c=el("div","glass ac"),st=adStatus(r);
+      c.appendChild(el("h3",null,r.gym||r.name||"(profile not filled yet)"));
+      c.appendChild(el("p",null,[r.name,r.phone].filter(Boolean).join(" · ")||"—"));
+      c.appendChild(el("p",null,r.email||""));
+      var x=el("div","stx",st.t);x.style.color=st.c;c.appendChild(x);
+      var a=el("div","acts");
+      [[1,"+1 month"],[3,"+3 months"],[12,"+12 months"]].forEach(function(m){
+        var b=el("button","mini",m[1]);b.type="button";b.onclick=function(){adExtend(r,m[0])};a.appendChild(b)});
+      if(r.phone){var w=el("button","mini","WhatsApp");w.type="button";w.onclick=function(){var ph=String(r.phone).replace(/\D/g,"");if(ph.length===10)ph="91"+ph;window.open("https://wa.me/"+ph,"_blank")};a.appendChild(w)}
+      c.appendChild(a);L.appendChild(c);
+    });
+  }
+  function adExtend(r,mo){
+    if(!confirm("Add "+mo+(mo===1?" month":" months")+" for "+(r.gym||r.name||r.email)+"?"))return;
+    var base=Math.max(r.paidUntil||0,nowMs()),d=new Date(base);d.setMonth(d.getMonth()+mo);
+    db.collection("subscriptions").doc(r.id).update({paidUntil:firebase.firestore.Timestamp.fromDate(d)}).then(function(){
+      r.paidUntil=d.getTime();adRender();toast("Added "+mo+(mo===1?" month":" months"));
+    }).catch(function(er){console.error(er);alert("Could not update. "+(er&&er.code||""))});
+  }
+  function adLoad(){
+    $("adList").textContent="";$("adList").appendChild(el("div","empty","Loading…"));
+    db.collection("subscriptions").get({source:"server"}).then(function(qs){
+      adRows=qs.docs.map(function(d){var x=d.data({serverTimestamps:"estimate"});
+        return{id:d.id,name:x.name,gym:x.gym,phone:x.phone,email:x.email,createdAt:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0,paidUntil:x.paidUntil&&x.paidUntil.toMillis?x.paidUntil.toMillis():0}});
+      adRows.sort(function(a,b){return b.createdAt-a.createdAt});adRender();
+    }).catch(function(er){console.error(er);$("adList").textContent="";$("adList").appendChild(el("div","empty","Could not load customers. Check your internet and the Firestore rules."))});
+  }
+  $("oAdmin").onclick=function(){closeSheet();leave();$("admin").classList.add("show");adLoad()};
+  $("adBack").onclick=function(){$("admin").classList.remove("show")};
+  $("adRef").onclick=adLoad;$("adQ").oninput=adRender;
   function startSync(){
     if(unsub){unsub();unsub=null}
     unsub=mref().onSnapshot(function(qs){
@@ -981,6 +1135,7 @@ button[disabled]{opacity:.55;cursor:default}
       prof=data.profile||null;ownerPhoto=data.photo||"";ownerPhotoSrc=data.photoSrc||"";
       migrateLocal(u);
       startSync();
+      startSub(u);
       paint();
       if(prof){applyProfile(prof);showPage("home")}else openSetup(false);
     }).catch(function(er){
@@ -992,6 +1147,7 @@ button[disabled]{opacity:.55;cursor:default}
     });
   }
   function leaveSession(){
+    stopSub();$("admin").classList.remove("show");
     if(unsub){unsub();unsub=null}user=null;prof=null;ownerPhoto="";ownerPhotoSrc="";paint();st=[];editing=false;closeSheet();$("detail").classList.remove("open");openId=null;members=[];setTab("dash");render();
     $("lPw").value="";$("lPw2").value="";setMode("in");showPage("login");
   }
