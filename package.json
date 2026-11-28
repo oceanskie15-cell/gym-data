@@ -7,6 +7,7 @@
     "@capacitor/cli": "^6.1.2",
     "@capacitor/core": "^6.1.2",
     "@capacitor-firebase/authentication": "^6.3.1",
-    "firebase": "^10.12.2"
+    "firebase": "^10.12.2",
+    "@capacitor/app": "^6.0.0"
   }
 }
