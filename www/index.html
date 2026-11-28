@@ -337,7 +337,7 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="brand"><i class="logo">G</i>Gym Data</div>
     <h1 id="pwH">Your free trial has ended</h1>
     <p class="lead" id="pwLead"></p>
-    <div class="glass upibox"><div><span style="font-size:11px;color:var(--muted);display:block">UPI ID</span><b id="pwUpi"></b></div><button type="button" id="pwCopy">Copy</button></div>
+    <div class="glass upibox" id="pwBox"><div><span style="font-size:11px;color:var(--muted);display:block">UPI ID</span><b id="pwUpi"></b></div><button type="button" id="pwCopy">Copy</button></div>
     <div class="slide" id="pwSlide" data-label="Slide to pay ₹29 with UPI"></div>
     <button class="ghost" id="pwTg" type="button">✈️&nbsp; Send payment screenshot on Telegram</button>
     <p class="rdhint" id="pwNote">After you pay, send the screenshot. Your account is switched on once we confirm it, and this screen closes by itself.</p>
@@ -365,6 +365,26 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="list" id="adList" style="margin-top:12px"></div>
   </div>
 
+  <div class="veil" id="adVeil" style="z-index:60"></div>
+  <div class="sheet" id="adSheet" style="z-index:61">
+    <div class="grab"></div>
+    <h2 id="amT"></h2>
+    <p class="warn" id="amS" style="margin:4px 0 0;overflow-wrap:anywhere"></p>
+    <div class="stx" id="amSt" style="font-size:13px;font-weight:600;margin:6px 0 2px"></div>
+    <label>Add subscription time</label>
+    <div class="ad-sel" style="margin-top:0"><select class="f" id="amMonths" style="flex:1"></select><button class="mini go" id="amAdd" type="button">Add</button></div>
+    <label>Or set the exact last day of paid time</label>
+    <div class="ad-sel" style="margin-top:0"><input class="f" id="amDate" type="date" style="flex:1"><button class="mini go" id="amSet" type="button">Set</button></div>
+    <div class="ad-sel" style="margin-top:12px;flex-wrap:wrap">
+      <button class="mini red" id="amRev" type="button">Remove paid time</button>
+      <button class="mini" id="amTrial" type="button">Restart 1-day trial</button>
+      <button class="mini red" id="amBlock" type="button">Block access</button>
+      <button class="mini" id="amTg" type="button">Telegram</button>
+    </div>
+    <label>History</label>
+    <div id="amHist" style="font-size:12px;color:var(--muted);max-height:150px;overflow-y:auto"></div>
+    <div class="btns"><button id="amClose" type="button">Close</button></div>
+  </div>
   <input type="file" id="fGal" accept="image/*" hidden>
   <input type="file" id="fCam" accept="image/*" capture="user" hidden>
   <div class="legal" id="legal"><div class="lb"><b id="legalT">Terms &amp; Privacy</b><button type="button" id="legalX">Close</button></div><iframe id="legalF" title="Terms and Privacy"></iframe>
@@ -852,6 +872,14 @@ button[disabled]{opacity:.55;cursor:default}
   function toB64(u){var s="",k;for(k=0;k<u.length;k+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(k,k+0x8000));return btoa(s)}
   function saveFile(name,mime,bytes){
     var P=window.Capacitor&&Capacitor.Plugins||{};
+    if(NATIVE&&P.Downloader){
+      var b64d=toB64(bytes);
+      return P.Downloader.save({name:name,mime:mime,data:b64d}).then(function(){return"downloads"}).catch(function(){return saveLegacy(name,mime,bytes)});
+    }
+    return saveLegacy(name,mime,bytes);
+  }
+  function saveLegacy(name,mime,bytes){
+    var P=window.Capacitor&&Capacitor.Plugins||{};
     if(NATIVE&&P.Filesystem){
       var FS=P.Filesystem,b64=toB64(bytes);
       return Promise.resolve().then(function(){
@@ -878,7 +906,7 @@ button[disabled]{opacity:.55;cursor:default}
         var bytes,name="GymData-Members-"+stamp+"."+kind,mime;
         if(kind==="pdf"){var r=drawPdfPages(rows);bytes=buildPdf(r.jpgs,r.W,r.H);mime="application/pdf"}
         else{bytes=buildXlsx(rows);mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
-        saveFile(name,mime,bytes).then(function(r){toast(r==="shared"?"Choose where to save it.":NATIVE?"Saved in Documents › GymData":"Downloaded.")}).catch(function(er){
+        saveFile(name,mime,bytes).then(function(r){toast(r==="shared"?"Choose where to save it.":r==="downloads"?"Saved in Downloads › GymData":NATIVE?"Saved in Documents › GymData":"Downloaded.")}).catch(function(er){
           if(er&&/cancel|dismiss/i.test(String(er.message||er)))return;
           console.error(er);toast("Could not save the file.")});
       }catch(er){console.error(er);toast("Could not create the file.")}
@@ -1009,8 +1037,9 @@ button[disabled]{opacity:.55;cursor:default}
     if(cl("legal","show")){$("legalX").click();return}
     if(cl("crop","open")){$("cCancel").click();return}
     if(cl("delacct","show")){if(delBusy)return;if($("dDone").style.display!=="none")return;$("dCancel").click();return}
+    if(cl("adSheet","open")){adClose();return}
     if(cl("admin","show")){$("adBack").click();return}
-    if(cl("paywall","show")){if(payMode==="lock"){try{Capacitor.Plugins.App.exitApp()}catch(x){}}else $("pwClose").click();return}
+    if(cl("paywall","show")){if(payMode==="lock"||payMode==="blocked"){try{Capacitor.Plugins.App.exitApp()}catch(x){}}else $("pwClose").click();return}
     if(cl("pmenu","open")||cl("sheet","open")||cl("dlSheet","open")){dismiss();return}
     if(cl("detail","open")){$("back").click();return}
     if(cl("setup","show")&&$("sCancel").style.display!=="none"){$("sCancel").click();return}
@@ -1113,8 +1142,8 @@ button[disabled]{opacity:.55;cursor:default}
   $("oProf").onclick=function(){closeSheet();swap("setup");openSetup(true)};
   $("oOut").onclick=function(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
   /* ===== Subscription: free trial + manual UPI payments ===== */
-  var ADMIN_EMAIL="rishabhmanik18@gmail.com",PRICE=29,TRIAL_DAYS=1,PAY_UPI="devraj2000@fam",PAY_TG="@hackeryt091"/* Telegram: a @username (e.g. "myname") or the phone number */;
-  var sub=null,subUnsub=null,payMode="";
+  var ADMIN_EMAIL="rishabhmanik18@gmail.com",PRICE=29,TRIAL_DAYS=1,PAY_UPI="devraj2000@fam",PAY_TG="9991277725"/* Telegram: a @username (e.g. "myname") or the phone number */;
+  var sub=null,subUnsub=null,payMode="",blkE=false,blkUnsub=null;
   function isAdminUser(){return !!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL&&user.emailVerified)}
   function nowMs(){return tnow()}
   function tgLink(v){v=String(v||"").trim();if(!v)return"https://t.me/";if(/^@?[A-Za-z][\w]{4,31}$/.test(v))return"https://t.me/"+v.replace(/^@/,"");var d=v.replace(/\D/g,"");if(d.length===10)d="91"+d;return"https://t.me/+"+d}
@@ -1146,13 +1175,23 @@ button[disabled]{opacity:.55;cursor:default}
     }).catch(function(er){console.error(er)}).then(function(){
       if(user!==u)return;
       subUnsub=ref.onSnapshot(function(d){sub=d.exists?d.data({serverTimestamps:"estimate"}):null;applySub()},function(er){console.error(er)});
+      if(blkUnsub){blkUnsub();blkUnsub=null}blkE=false;
+      blkUnsub=db.collection("blocks").doc((u.email||u.uid).toLowerCase()).onSnapshot(function(d){blkE=d.exists&&!!d.data().blocked;applySub()},function(er){console.error(er)});
       pushSubProfile();
       checkClock();
     });
   }
-  function stopSub(){if(subUnsub){subUnsub();subUnsub=null}sub=null;payMode="";$("paywall").classList.remove("show");$("subCard").style.display="none";$("prem").classList.remove("on");$("avatar").classList.remove("gold")}
+  function stopSub(){if(subUnsub){subUnsub();subUnsub=null}if(blkUnsub){blkUnsub();blkUnsub=null}blkE=false;sub=null;payMode="";$("paywall").classList.remove("show");$("subCard").style.display="none";$("prem").classList.remove("on");$("avatar").classList.remove("gold")}
   function showPay(mode,i){
     payMode=mode;
+    var bl=mode==="blocked";["pwBox","pwSlide","pwNote"].forEach(function(id){$(id).style.display=bl?"none":""});
+    if(bl){
+      $("pwH").textContent="Account suspended";
+      $("pwLead").textContent="Your account has been suspended by the admin. Message us on Telegram to get it switched back on.";
+      $("pwClose").style.display="none";$("pwLockBtns").style.display="";$("pwTg").textContent="✈️  Contact us on Telegram";
+      $("paywall").classList.add("show");return;
+    }
+    $("pwTg").textContent="✈️  Send payment screenshot on Telegram";
     $("pwH").textContent=mode==="lock"?(i&&i.paidBefore?"Your subscription has ended":"Your free trial has ended"):"Subscribe to Gym Data";
     $("pwLead").textContent=mode==="lock"
       ?"To keep using Gym Data, pay ₹"+PRICE+" per month by UPI. Your members and data are safe and will be here as soon as you renew."
@@ -1164,10 +1203,12 @@ button[disabled]{opacity:.55;cursor:default}
   function applySub(){
     var i=infoOf(sub),adm=isAdminUser(),c=$("subCard");
     $("oAdmin").style.display=adm?"":"none";
-    var prem=adm||i.state==="paid";$("prem").classList.toggle("on",prem);$("avatar").classList.toggle("gold",prem);
-    if(!adm&&i.state==="expired"){showPay("lock",i)}
-    else if(payMode==="lock"){payMode="";$("paywall").classList.remove("show")}
-    if(adm||i.state==="load"||i.state==="expired"){c.style.display="none";return}
+    var prem=(adm||i.state==="paid")&&!((sub&&sub.blocked||blkE)&&!adm);$("prem").classList.toggle("on",prem);$("avatar").classList.toggle("gold",prem);
+    var blk=!adm&&!!((sub&&sub.blocked)||blkE);
+    if(blk){showPay("blocked")}
+    else if(!adm&&i.state==="expired"){showPay("lock",i)}
+    else if(payMode==="lock"||payMode==="blocked"){payMode="";$("paywall").classList.remove("show")}
+    if(blk||adm||i.state==="load"||i.state==="expired"){c.style.display="none";return}
     var warn=i.days<=5;
     c.style.display="";c.classList.toggle("warn",warn);
     $("subT").textContent=i.state==="trial"?"Free trial":"Subscription active";
@@ -1192,8 +1233,8 @@ button[disabled]{opacity:.55;cursor:default}
   };
   $("pwOut").onclick=function(){$("paywall").classList.remove("show");payMode="";if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
   $("pwDel").onclick=function(){push("delete");openDelete()};
-  /* ---- admin: customers (only the admin e-mail; Firestore rules enforce it on the server too) ---- */
-  var adRows=[],adFilter="all",AD_F=[["all","All"],["paid","Paid"],["trial","Trial"],["exp","Expired"]];
+  /* ---- admin: manage gym owners (only the admin e-mail; Firestore rules enforce it on the server too) ---- */
+  var adRows=[],adFilter="all",adCur=null,AD_F=[["all","All"],["paid","Paid"],["trial","Trial"],["exp","Expired"],["blk","Blocked"]];
   function adStatus(r){
     var n=nowMs(),pd=r.paidUntil||0,te=r.createdAt?r.createdAt+TRIAL_DAYS*864e5:0;
     if(pd>n)return{k:"paid",t:"Paid until "+fd(new Date(pd-1))+" · "+leftTxt(pd-n),c:"#3dff6e"};
@@ -1201,58 +1242,97 @@ button[disabled]{opacity:.55;cursor:default}
     return{k:"exp",t:"Expired on "+fd(new Date(Math.max(pd,te)-1)),c:"#ff6b6b"};
   }
   function adChips(){var c=$("adChips");c.textContent="";AD_F.forEach(function(f){var b=el("button","chip"+(adFilter===f[0]?" on":""),f[1]);b.type="button";b.onclick=function(){adFilter=f[0];adChips();adRender()};c.appendChild(b)})}
+  function adMatch(r){return adFilter==="all"||(adFilter==="blk"?!!r.blocked:adStatus(r).k===adFilter)}
   function adRender(){
     if(!isAdminUser())return;
     var q=$("adQ").value.trim().toLowerCase(),L=$("adList"),cnt={paid:0,trial:0,exp:0};
     adRows.forEach(function(r){cnt[adStatus(r).k]++});
     $("adT").textContent=adRows.length;$("adP").textContent=cnt.paid;$("adR").textContent=cnt.trial;$("adE").textContent=cnt.exp;
     L.textContent="";
-    var rows=adRows.filter(function(r){return(adFilter==="all"||adStatus(r).k===adFilter)&&(!q||((r.gym||"")+" "+(r.name||"")+" "+(r.email||"")+" "+(r.phone||"")).toLowerCase().indexOf(q)>=0)});
+    var rows=adRows.filter(function(r){return adMatch(r)&&(!q||((r.gym||"")+" "+(r.name||"")+" "+(r.email||"")+" "+(r.phone||"")).toLowerCase().indexOf(q)>=0)});
     if(!rows.length){L.appendChild(el("div","empty",adRows.length?"No match.":"No customers yet."));return}
     rows.forEach(function(r){
       var c=el("div","glass ac"),st=adStatus(r);
-      c.appendChild(el("h3",null,r.gym||r.name||"(profile not filled yet)"));
+      c.appendChild(el("h3",null,(r.gym||r.name||"(profile not filled yet)")+(r.blocked?"  🚫":"")));
       c.appendChild(el("p",null,[r.name,r.phone].filter(Boolean).join(" · ")||"—"));
       c.appendChild(el("p",null,r.email||""));
       c.appendChild(el("p",null,"Joined "+(r.createdAt?fd(new Date(r.createdAt)):"—")));
-      var x=el("div","stx",st.t);x.style.color=st.c;c.appendChild(x);
-      var sel=el("div","ad-sel"),sl=document.createElement("select");sl.className="f";sl.setAttribute("aria-label","Months to add");
-      for(var k=1;k<=12;k++){var o=document.createElement("option");o.value=k;o.textContent=k+(k===1?" month":" months");sl.appendChild(o)}
-      sl.value="1";
-      var add=el("button","mini go","Add");add.type="button";add.onclick=function(){adExtend(r,+sl.value)};
-      sel.appendChild(sl);sel.appendChild(add);c.appendChild(sel);
-      var a=el("div","acts");
+      var x=el("div","stx",(r.blocked?"BLOCKED · ":"")+st.t);x.style.color=r.blocked?"#ff6b6b":st.c;c.appendChild(x);
+      var a=el("div","acts"),m=el("button","mini go","Manage");m.type="button";m.onclick=function(){adOpen(r)};a.appendChild(m);
       if(r.phone){var w=el("button","mini","Telegram");w.type="button";w.onclick=function(){window.open(tgLink(r.phone),"_blank")};a.appendChild(w)}
-      if(st.k==="paid"){var rv=el("button","mini red","Remove paid time");rv.type="button";rv.onclick=function(){adRevoke(r)};a.appendChild(rv)}
       c.appendChild(a);L.appendChild(c);
     });
   }
-  function adExtend(r,mo){
+  function adLog(r,text){
+    db.collection("subscriptions").doc(r.id).collection("log").add({at:firebase.firestore.FieldValue.serverTimestamp(),text:text}).then(function(){if(adCur===r)adHist(r)}).catch(function(){});
+  }
+  function adHist(r){
+    var h=$("amHist");h.textContent="Loading…";
+    db.collection("subscriptions").doc(r.id).collection("log").orderBy("at","desc").limit(20).get().then(function(qs){
+      h.textContent="";if(!qs.docs.length){h.textContent="No history yet.";return}
+      qs.docs.forEach(function(d){var x=d.data({serverTimestamps:"estimate"}),t=x.at&&x.at.toMillis?fd(new Date(x.at.toMillis())):"";var row=el("div",null,t+" — "+x.text);row.style.padding="3px 0";h.appendChild(row)});
+    }).catch(function(){h.textContent="Couldn’t load history."});
+  }
+  function adFill(){
+    var r=adCur;if(!r)return;var st=adStatus(r);
+    $("amT").textContent=r.gym||r.name||r.email||"Customer";
+    $("amS").textContent=[r.name,r.phone,r.email].filter(Boolean).join(" · ");
+    var s2=$("amSt");s2.textContent=(r.blocked?"BLOCKED · ":"")+st.t;s2.style.color=r.blocked?"#ff6b6b":st.c;
+    $("amBlock").textContent=r.blocked?"Unblock access":"Block access";
+    $("amRev").style.display=st.k==="paid"?"":"none";$("amTg").style.display=r.phone?"":"none";
+  }
+  function adOpen(r){if(!isAdminUser())return;adCur=r;adFill();$("amDate").value="";$("amMonths").value="1";$("adVeil").classList.add("open");$("adSheet").classList.add("open");adHist(r)}
+  function adClose(){adCur=null;$("adVeil").classList.remove("open");$("adSheet").classList.remove("open")}
+  function adWrite(r,dbf,loc,log,tt){
     if(!isAdminUser())return;
-    if(!confirm("Add "+mo+(mo===1?" month":" months")+" for "+(r.gym||r.name||r.email)+"?"))return;
-    var base=Math.max(r.paidUntil||0,nowMs()),d=new Date(base);d.setMonth(d.getMonth()+mo);
-    db.collection("subscriptions").doc(r.id).update({paidUntil:firebase.firestore.Timestamp.fromDate(d)}).then(function(){
-      r.paidUntil=d.getTime();adRender();toast("Added "+mo+(mo===1?" month":" months"));
+    db.collection("subscriptions").doc(r.id).update(dbf).then(function(){
+      Object.keys(loc).forEach(function(k){r[k]=loc[k]});adLog(r,log);adRender();adFill();toast(tt);
     }).catch(function(er){console.error(er);alert("Could not update. "+(er&&er.code||""))});
   }
-  function adRevoke(r){
-    if(!isAdminUser())return;
-    if(!confirm("Remove ALL paid time for "+(r.gym||r.name||r.email)+"? They will go back to trial/expired."))return;
-    db.collection("subscriptions").doc(r.id).update({paidUntil:firebase.firestore.Timestamp.fromDate(new Date(nowMs()))}).then(function(){
-      r.paidUntil=nowMs();adRender();toast("Paid time removed");
-    }).catch(function(er){console.error(er);alert("Could not update. "+(er&&er.code||""))});
-  }
+  function TS(ms){return firebase.firestore.Timestamp.fromDate(new Date(ms))}
+  function who(r){return r.gym||r.name||r.email}
+  (function(){var sl=$("amMonths");for(var k=1;k<=12;k++){var o=document.createElement("option");o.value=k;o.textContent=k+(k===1?" month":" months");sl.appendChild(o)}})();
+  $("amAdd").onclick=function(){
+    var r=adCur,mo=+$("amMonths").value;if(!r)return;
+    if(!confirm("Add "+mo+(mo===1?" month":" months")+" for "+who(r)+"?"))return;
+    var d=new Date(Math.max(r.paidUntil||0,nowMs()));d.setMonth(d.getMonth()+mo);
+    adWrite(r,{paidUntil:TS(d.getTime())},{paidUntil:d.getTime()},"Added "+mo+(mo===1?" month":" months")+" · paid until "+fd(new Date(d.getTime()-1)),"Added "+mo+(mo===1?" month":" months"));
+  };
+  $("amSet").onclick=function(){
+    var r=adCur,v=$("amDate").value;if(!r)return;if(!v){toast("Pick a date first");return}
+    var p=parse(v),end=new Date(p.getFullYear(),p.getMonth(),p.getDate()+1).getTime();
+    if(!confirm("Set paid time to end on "+fd(p)+" for "+who(r)+"?"))return;
+    adWrite(r,{paidUntil:TS(end)},{paidUntil:end},"Set paid until "+fd(p),"Paid until "+fd(p));
+  };
+  $("amRev").onclick=function(){
+    var r=adCur;if(!r)return;
+    if(!confirm("Remove ALL paid time for "+who(r)+"?"))return;
+    var n=nowMs();adWrite(r,{paidUntil:TS(n)},{paidUntil:n},"Removed paid time","Paid time removed");
+  };
+  $("amTrial").onclick=function(){
+    var r=adCur;if(!r)return;
+    if(!confirm("Give "+who(r)+" a fresh "+TRIAL_DAYS+"-day trial? Any paid time is removed."))return;
+    var n=nowMs();adWrite(r,{createdAt:TS(n),paidUntil:TS(0)},{createdAt:n,paidUntil:0},"Restarted trial","Trial restarted");
+  };
+  $("amBlock").onclick=function(){
+    var r=adCur;if(!r)return;var b=!r.blocked;
+    if(!confirm((b?"Block ":"Unblock ")+who(r)+(b?"? They will be locked out of the app until you unblock them.":"?")))return;
+    adWrite(r,{blocked:b},{blocked:b},b?"Blocked access":"Unblocked access",b?"Blocked":"Unblocked");
+    if(r.email){var br=db.collection("blocks").doc(String(r.email).toLowerCase());(b?br.set({blocked:true}):br.delete()).catch(function(er){console.error(er)})}
+  };
+  $("amTg").onclick=function(){if(adCur&&adCur.phone)window.open(tgLink(adCur.phone),"_blank")};
+  $("amClose").onclick=adClose;$("adVeil").onclick=adClose;
   function adLoad(){
     if(!isAdminUser())return;
     $("adList").textContent="";$("adList").appendChild(el("div","empty","Loading…"));
     db.collection("subscriptions").get({source:"server"}).then(function(qs){
       adRows=qs.docs.map(function(d){var x=d.data({serverTimestamps:"estimate"});
-        return{id:d.id,name:x.name,gym:x.gym,phone:x.phone,email:x.email,createdAt:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0,paidUntil:x.paidUntil&&x.paidUntil.toMillis?x.paidUntil.toMillis():0}});
+        return{id:d.id,name:x.name,gym:x.gym,phone:x.phone,email:x.email,blocked:!!x.blocked,createdAt:x.createdAt&&x.createdAt.toMillis?x.createdAt.toMillis():0,paidUntil:x.paidUntil&&x.paidUntil.toMillis?x.paidUntil.toMillis():0}});
       adRows.sort(function(a,b){return b.createdAt-a.createdAt});adRender();
     }).catch(function(er){console.error(er);$("adList").textContent="";$("adList").appendChild(el("div","empty","Could not load customers. Check your internet and the Firestore rules."))});
   }
   $("oAdmin").onclick=function(){if(!isAdminUser())return;closeSheet();leave();$("admin").classList.add("show");adChips();adLoad()};
-  $("adBack").onclick=function(){$("admin").classList.remove("show")};
+  $("adBack").onclick=function(){adClose();$("admin").classList.remove("show")};
   $("adRef").onclick=adLoad;$("adQ").oninput=adRender;
   function startSync(){
     if(unsub){unsub();unsub=null}
@@ -1306,7 +1386,7 @@ button[disabled]{opacity:.55;cursor:default}
     });
   }
   function leaveSession(){
-    stopSub();$("admin").classList.remove("show");adRows=[];
+    stopSub();adClose();$("admin").classList.remove("show");adRows=[];
     if(unsub){unsub();unsub=null}user=null;prof=null;ownerPhoto="";ownerPhotoSrc="";paint();st=[];editing=false;closeSheet();$("detail").classList.remove("open");openId=null;members=[];setTab("dash");render();
     $("lPw").value="";$("lPw2").value="";setMode("in");showPage("login");
   }
