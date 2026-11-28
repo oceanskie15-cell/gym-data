@@ -104,6 +104,11 @@ label{display:block;font-size:11px;color:var(--muted);margin:12px 0 5px}
 .gbtn svg{background:#fff;border-radius:50%;padding:3px;box-sizing:content-box}
 .linkbtn{display:block;margin:8px auto 0;background:none;border:0;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline;padding:6px;cursor:pointer}
 button[disabled]{opacity:.55;cursor:default}
+.pw{position:relative}.pw .f{padding-right:46px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
+.eye svg{width:20px;height:20px}.eye .s-hide{display:none}.eye.on{color:#fff}.eye.on .s-show{display:none}.eye.on .s-hide{display:block}
+.chk{display:flex;align-items:flex-start;gap:10px;margin:18px 2px 0;font-size:12px;line-height:1.4;color:var(--text);cursor:pointer}
+.chk input{flex:none;width:20px;height:20px;margin:0;accent-color:#3dff6e}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
@@ -130,7 +135,6 @@ button[disabled]{opacity:.55;cursor:default}
     <input class="search" id="q" type="search" placeholder="Search name or phone…">
     <div class="chips" id="chips"></div>
     <div class="list" id="list"></div>
-    <div class="note">Data is saved in this browser on this device.</div>
   </div>
 
   <div class="detail" id="detail">
@@ -155,8 +159,8 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="glass tabs"><button class="tab on" id="tIn" type="button">Sign in</button><button class="tab" id="tUp" type="button">Create account</button></div>
     <form id="lForm" novalidate>
       <label>Email</label><input class="f" id="lEm" type="email" autocomplete="email" inputmode="email">
-      <label>Password</label><input class="f" id="lPw" type="password" autocomplete="current-password">
-      <div id="lCw" style="display:none"><label>Confirm password</label><input class="f" id="lPw2" type="password" autocomplete="new-password"></div>
+      <label>Password</label><div class="pw"><input class="f" id="lPw" type="password" autocomplete="current-password"><button type="button" class="eye" id="eyeA" aria-label="Show password"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
+      <div id="lCw" style="display:none"><label>Confirm password</label><div class="pw"><input class="f" id="lPw2" type="password" autocomplete="new-password"><button type="button" class="eye" id="eyeB" aria-label="Show password"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
       <div class="err" id="lErr"></div>
       <button class="pill" id="lGo" type="submit"><span id="lLabel">Sign in</span><i>→</i></button>
     </form>
@@ -172,6 +176,7 @@ button[disabled]{opacity:.55;cursor:default}
       <label>Your name *</label><input class="f" id="oName" autocomplete="name">
       <label>Gym name *</label><input class="f" id="oGym">
       <div class="two"><div><label>Phone</label><input class="f" id="oPhone" type="tel"></div><div><label>City</label><input class="f" id="oCity"></div></div>
+      <label class="chk"><input type="checkbox" id="oTerms"><span>I agree to the Terms &amp; Conditions *</span></label>
       <div class="err" id="sErr"></div>
       <button class="pill" type="submit"><span id="sGo">Continue</span><i>→</i></button>
       <button class="ghost" type="button" id="sCancel" style="display:none">Cancel</button>
@@ -396,7 +401,7 @@ button[disabled]{opacity:.55;cursor:default}
   function busy(b){$("lGo").disabled=b;$("gBtn").disabled=b}
   var MSG={"auth/invalid-email":"That email address doesn't look right.","auth/missing-password":"Enter your password.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/email-already-in-use":"An account with this email already exists. Try signing in.","auth/weak-password":"Use a password with at least 6 characters.","auth/too-many-requests":"Too many attempts. Wait a moment and try again.","auth/network-request-failed":"No internet connection.","auth/unauthorized-domain":"This website address isn't allowed in your Firebase project. Add it under Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"This sign-in method isn't turned on in Firebase yet."};
   function msg(e){return MSG[e&&e.code]||"Something went wrong. Please try again."}
-  function setMode(m){mode=m;$("tIn").classList.toggle("on",m==="in");$("tUp").classList.toggle("on",m==="up");$("lCw").style.display=m==="up"?"":"none";$("lLabel").textContent=m==="up"?"Create account":"Sign in";$("lForgot").style.display=m==="in"?"":"none";$("lPw").autocomplete=m==="up"?"new-password":"current-password";note("")}
+  function setMode(m){mode=m;$("tIn").classList.toggle("on",m==="in");$("tUp").classList.toggle("on",m==="up");$("lCw").style.display=m==="up"?"":"none";$("lLabel").textContent=m==="up"?"Create account":"Sign in";$("lForgot").style.display=m==="in"?"":"none";$("lPw").autocomplete=m==="up"?"new-password":"current-password";resetEyes();note("")}
   $("tIn").onclick=function(){setMode("in")};
   $("tUp").onclick=function(){setMode("up")};
   $("lForm").onsubmit=function(e){
@@ -435,9 +440,12 @@ button[disabled]{opacity:.55;cursor:default}
       if(er.code!=="auth/popup-closed-by-user"&&er.code!=="auth/cancelled-popup-request")note(msg(er));
     }).then(function(){busy(false)});
   };
+  function eye(bid,iid){var b=$(bid),i=$(iid);b.onclick=function(){var show=i.type==="password";i.type=show?"text":"password";b.classList.toggle("on",show);b.setAttribute("aria-label",show?"Hide password":"Show password")}}
+  function resetEyes(){[["eyeA","lPw"],["eyeB","lPw2"]].forEach(function(x){$(x[1]).type="password";$(x[0]).classList.remove("on");$(x[0]).setAttribute("aria-label","Show password")})}
+  eye("eyeA","lPw");eye("eyeB","lPw2");
   function openSetup(edit){
     editing=edit;var p=profile()||{};
-    $("oName").value=p.name||(user.displayName||"");$("oGym").value=p.gym||"";$("oPhone").value=p.phone||"";$("oCity").value=p.city||"";
+    $("oName").value=p.name||(user.displayName||"");$("oGym").value=p.gym||"";$("oPhone").value=p.phone||"";$("oCity").value=p.city||"";$("oTerms").checked=!!p.terms;
     $("sH").textContent=edit?"Edit your details":"Tell us about you";
     $("sWho").textContent="Signed in as "+(user.email||"your account")+". These details appear on your home screen.";
     $("sGo").textContent=edit?"Save":"Continue";$("sCancel").style.display=edit?"":"none";$("sErr").textContent="";
@@ -447,7 +455,8 @@ button[disabled]{opacity:.55;cursor:default}
     e.preventDefault();
     var n=$("oName").value.trim(),g=$("oGym").value.trim();
     if(!n||!g){$("sErr").textContent="Please enter your name and gym name.";return}
-    var p={name:n,gym:g,phone:$("oPhone").value.trim(),city:$("oCity").value.trim()};
+    if(!$("oTerms").checked){$("sErr").textContent="Please accept the Terms & Conditions to continue.";return}
+    var p={name:n,gym:g,phone:$("oPhone").value.trim(),city:$("oCity").value.trim(),terms:true};
     try{localStorage.setItem("gym_owner_profile_"+user.uid,JSON.stringify(p))}catch(er){$("sErr").textContent="Could not save in this browser.";return}
     $("sErr").textContent="";applyProfile(p);
     if(editing)leave();else showPage("home");
