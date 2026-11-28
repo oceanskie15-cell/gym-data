@@ -172,6 +172,37 @@ button[disabled]{opacity:.55;cursor:default}
 .warn b{color:#fff;font-weight:600}
 .chk{display:flex;align-items:flex-start;gap:10px;margin:18px 2px 0;font-size:12px;line-height:1.4;color:var(--text);cursor:pointer}
 .chk input{flex:none;width:20px;height:20px;margin:0;accent-color:#3dff6e}
+
+/* slide to complete */
+.slide{position:relative;height:56px;border-radius:999px;background:#fff;margin-top:14px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.slide .fill{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#9dffb6,#3dff6e)}
+.slide .lbl{position:absolute;inset:0;display:grid;place-items:center;padding-left:48px;font-weight:600;font-size:14px;pointer-events:none;text-align:center}
+.slide .lbl span{background:linear-gradient(90deg,#07102a 0%,#07102a 38%,#a9b3cc 50%,#07102a 62%,#07102a 100%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:shim 2.4s linear infinite}
+@keyframes shim{from{background-position:120% 0}to{background-position:-120% 0}}
+.slide .knob{position:absolute;left:4px;top:4px;width:48px;height:48px;border-radius:50%;background:#000;color:#fff;border:0;padding:0;display:grid;place-items:center;font-size:20px;cursor:grab;touch-action:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.slide .knob svg{width:22px;height:22px}
+.slide.snap .knob,.slide.snap .fill{transition:transform .28s cubic-bezier(.2,.8,.2,1),width .28s cubic-bezier(.2,.8,.2,1)}
+.slide.done .knob{background:#0a8f3a}
+.slide.off{opacity:.55;pointer-events:none}
+.slide.small{height:48px;margin-top:12px}.slide.small .knob{width:40px;height:40px}
+/* premium badge */
+.prof{display:flex;align-items:center;gap:10px}
+.prem{display:none;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.6px;color:#3a2600;background:linear-gradient(120deg,#ffe38a,#ffb81f 45%,#ffe9a6 60%,#f0a000);background-size:200% 100%;box-shadow:0 0 0 1px rgba(255,214,102,.7),0 4px 14px rgba(255,184,31,.35);animation:gold 3.5s linear infinite}
+.prem.on{display:inline-flex}.prem svg{width:15px;height:15px}
+@keyframes gold{from{background-position:0 0}to{background-position:200% 0}}
+#avatar.gold{box-shadow:0 0 0 2px #ffc933,0 0 14px rgba(255,201,51,.55)}
+/* clock lock */
+#clock{z-index:999;display:none;padding-top:70px;text-align:center;background:radial-gradient(120% 55% at 70% 8%,rgba(255,90,90,.45),transparent 60%),linear-gradient(180deg,#1a0508 0%,#2a0b14 60%,#1a0508 100%)}
+#clock.show{display:block}
+#clock .ico{width:84px;height:84px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:rgba(255,107,107,.18);border:1px solid rgba(255,107,107,.6);color:#ff9a9a}
+#clock .ico svg{width:42px;height:42px}
+#clock h1{margin:0 0 8px}
+#clock .rows{text-align:left;margin:18px 0 6px}
+.ad-top{display:flex;gap:10px;margin-top:16px}
+.ad-sel{display:flex;gap:8px;margin-top:10px;align-items:center}
+.ad-sel select{flex:1;padding:8px 10px;border-radius:999px;font-size:12px}
+.ad-sel .mini.go{background:#fff;color:#07102a;font-weight:600;border:0}
+.mini.red{color:#ff9a9a}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
@@ -182,7 +213,7 @@ button[disabled]{opacity:.55;cursor:default}
   <div class="screen" id="dash">
     <div class="top">
       <div class="hi" id="hi">Hi Owner,<b>Welcome!</b></div>
-      <button class="circ" id="avatar" aria-label="Owner photo">👤</button>
+      <div class="prof"><div class="prem" id="prem" aria-label="Premium member"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.6 4.2L12 5l4.4 7.2L21 8l-2 11H5L3 8z"/><rect x="5" y="20" width="14" height="1.8" rx=".9"/></svg>PREMIUM</div><button class="circ" id="avatar" aria-label="Owner photo">👤</button></div>
     </div>
     <div class="hero"></div>
     <div class="glass inc">
@@ -241,7 +272,7 @@ button[disabled]{opacity:.55;cursor:default}
       <div class="rows" id="rows"></div>
     </div>
     <a class="callbtn" id="call" href="#">📞&nbsp; Call member</a>
-    <button class="pill" id="renew">Renew membership <i>→</i></button>
+    <div class="slide" id="renewSlide" data-label="Slide to renew membership"></div>
     
   </div>
 
@@ -256,7 +287,8 @@ button[disabled]{opacity:.55;cursor:default}
       <label>Password</label><div class="pw"><input class="f" id="lPw" type="password" autocomplete="current-password"><button type="button" class="eye" id="eyeA" aria-label="Show password"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div>
       <div id="lCw" style="display:none"><label>Confirm password</label><div class="pw"><input class="f" id="lPw2" type="password" autocomplete="new-password"><button type="button" class="eye" id="eyeB" aria-label="Show password"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
       <div class="err" id="lErr"></div>
-      <button class="pill" id="lGo" type="submit"><span id="lLabel">Sign in</span><i>→</i></button>
+      <div class="slide" id="lSlide" data-label="Slide to sign in"></div>
+      <button type="submit" tabindex="-1" aria-hidden="true" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></button>
     </form>
     <button class="linkbtn" id="lForgot" type="button">Forgot password?</button>
     <div class="or">or</div>
@@ -284,7 +316,7 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="brand"><i class="logo">G</i>Gym Data</div>
     <div id="dBody">
       <h1>Delete your account</h1>
-      <p class="lead">This permanently deletes your login, your details and photo, and <b>every member record</b>. It can’t be undone.</p>
+      <p class="lead">This permanently deletes your login, your details and photo, and <b>every member record</b>, and any paid time left on your subscription. It can’t be undone, and signing up again does not give a new free trial.</p>
       <form id="dForm" novalidate>
         <div id="dPwWrap" style="display:none"><label>Your password</label><div class="pw"><input class="f" id="dPw" type="password" autocomplete="current-password"><button type="button" class="eye" id="eyeC" aria-label="Show password"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
         <p class="warn" id="dGNote" style="display:none">You’ll be asked to confirm with Google first.</p>
@@ -306,20 +338,30 @@ button[disabled]{opacity:.55;cursor:default}
     <h1 id="pwH">Your free trial has ended</h1>
     <p class="lead" id="pwLead"></p>
     <div class="glass upibox"><div><span style="font-size:11px;color:var(--muted);display:block">UPI ID</span><b id="pwUpi"></b></div><button type="button" id="pwCopy">Copy</button></div>
-    <button class="pill" id="pwPay" type="button">Pay ₹29 with UPI app<i>→</i></button>
-    <button class="ghost" id="pwWa" type="button">💬&nbsp; Send payment screenshot on WhatsApp</button>
+    <div class="slide" id="pwSlide" data-label="Slide to pay ₹29 with UPI"></div>
+    <button class="ghost" id="pwTg" type="button">✈️&nbsp; Send payment screenshot on Telegram</button>
     <p class="rdhint" id="pwNote">After you pay, send the screenshot. Your account is switched on once we confirm it, and this screen closes by itself.</p>
     <button class="ghost" id="pwClose" type="button" style="display:none">Close</button>
     <div id="pwLockBtns"><button class="linkbtn" id="pwOut" type="button">Sign out</button><button class="linkbtn" id="pwDel" type="button" style="color:#ff9a9a">Delete my account</button></div>
   </div>
 
+  <div class="page" id="clock" role="alertdialog" aria-modal="true" aria-labelledby="ckH">
+    <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6M5 5l2 2"/></svg></div>
+    <h1 id="ckH">Wrong date &amp; time</h1>
+    <p class="lead" id="ckMsg">Your phone’s date or time doesn’t match the real time. Set it correctly to keep using Gym Data.</p>
+    <div class="glass dc" style="padding:6px 14px"><div class="rows" style="margin:0" id="ckRows"></div></div>
+    <p class="rdhint" style="text-align:left;margin-top:14px">Open <b>Settings → Date &amp; time</b> and turn on <b>Automatic date &amp; time</b> and <b>Automatic time zone</b>. Then come back and tap the button below.</p>
+    <button class="pill" id="ckGo" type="button" style="margin-top:18px">Check again<i>↻</i></button>
+  </div>
+
   <div class="page" id="admin">
     <div class="brand"><i class="logo">G</i>Customers</div>
-    <div style="display:flex;gap:10px;margin-top:16px"><button class="ghost" id="adBack" type="button" style="margin:0">← Back</button><button class="ghost" id="adRef" type="button" style="margin:0">↻ Refresh</button></div>
+    <div class="ad-top"><button class="ghost" id="adBack" type="button" style="margin:0">← Back</button><button class="ghost" id="adRef" type="button" style="margin:0">↻ Refresh</button></div>
     <div class="glass ov" style="margin-top:14px"><div class="grid" style="grid-template-columns:repeat(4,1fr)">
       <div class="st"><b id="adT">0</b><span>Total</span></div><div class="st"><b id="adP" style="color:var(--green)">0</b><span>Paid</span></div>
       <div class="st"><b id="adR" style="color:var(--amber)">0</b><span>Trial</span></div><div class="st"><b id="adE" style="color:var(--red)">0</b><span>Expired</span></div></div></div>
     <input class="search" id="adQ" type="search" placeholder="Search name, gym, email or phone…" style="margin-top:14px">
+    <div class="chips" id="adChips"></div>
     <div class="list" id="adList" style="margin-top:12px"></div>
   </div>
 
@@ -379,6 +421,94 @@ button[disabled]{opacity:.55;cursor:default}
 (function(){
   var KEY="gym_members_v1",members=[],editId=null,openId=null,filter="all";
   function $(i){return document.getElementById(i)}
+  /* ===== Trusted clock: time comes from the internet, not from the phone ===== */
+  var CLK_TOL=120000,LASTK="gym_clk_last",clkOff=0,clkBusy=false,clkBad=false,clkWhy="";
+  function tnow(){return Date.now()+clkOff}
+  function TNOW(){return new Date(tnow())}
+  function fetchJson(url,ms){
+    var c=window.AbortController?new AbortController():null,t0=Date.now(),to=c&&setTimeout(function(){c.abort()},ms||6000);
+    return fetch(url,{cache:"no-store",signal:c?c.signal:undefined}).then(function(r){if(to)clearTimeout(to);if(!r.ok)throw 0;return r.json()}).then(function(j){return{j:j,t0:t0,t1:Date.now()}});
+  }
+  var TIME_SRC=[
+    function(){return fetchJson("https://worldtimeapi.org/api/timezone/Etc/UTC").then(function(r){var ms=r.j.unixtime?r.j.unixtime*1000:Date.parse(r.j.utc_datetime);return{ms:ms,at:(r.t0+r.t1)/2}})},
+    function(){return fetchJson("https://timeapi.io/api/Time/current/zone?timeZone=UTC").then(function(r){var d=r.j.dateTime||r.j.datetime;return{ms:Date.parse(String(d).replace(/Z?$/,"Z")),at:(r.t0+r.t1)/2}})},
+    function(){if(!db||!user)return Promise.reject();var r=uref(),t0=Date.now();return r.set({ping:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).then(function(){return r.get({source:"server"})}).then(function(d){var p=d.data().ping,t1=Date.now();if(!p||!p.toMillis)throw 0;return{ms:p.toMillis(),at:(t0+t1)/2}})}
+  ];
+  function serverTime(){
+    return new Promise(function(res){
+      var left=TIME_SRC.length,done=false;
+      TIME_SRC.forEach(function(f){
+        var p;try{p=f()}catch(e){p=Promise.reject()}
+        p.then(function(r){if(done||!r||!isFinite(r.ms)||r.ms<1.6e12)throw 0;done=true;res({ms:r.ms+(Date.now()-r.at)})}).catch(function(){if(!done&&--left===0)res(null)});
+      });
+    });
+  }
+  function lockClock(why,off){
+    clkBad=true;clkWhy=why;
+    var o=$("clock"),rows=$("ckRows");rows.textContent="";
+    function row(a,b){var r=el("div","r");r.appendChild(el("span",null,a));r.appendChild(el("b",null,b));rows.appendChild(r)}
+    var F=function(ms){return new Date(ms).toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})};
+    if(why==="wrong"){
+      $("ckH").textContent="Wrong date & time";
+      $("ckMsg").textContent="Your phone’s date or time doesn’t match the real time. Set it correctly to keep using Gym Data.";
+      row("Your phone shows",F(Date.now()));row("Correct time",F(Date.now()+off));
+    }else{
+      $("ckH").textContent="Can’t verify the time";
+      $("ckMsg").textContent="Your phone’s clock looks like it was set back, and we can’t reach the internet to check. Connect to the internet and set the time correctly.";
+      row("Your phone shows",F(Date.now()));
+    }
+    o.classList.add("show");
+  }
+  function unlockClock(){if(!clkBad)return;clkBad=false;clkWhy="";$("clock").classList.remove("show")}
+  function checkClock(manual){
+    if(clkBusy)return;clkBusy=true;
+    if(manual){$("ckGo").disabled=true}
+    serverTime().then(function(r){
+      clkBusy=false;$("ckGo").disabled=false;
+      if(r){
+        var dev=Date.now(),off=r.ms-dev;
+        if(Math.abs(off)>CLK_TOL){clkOff=off;lockClock("wrong",off)}
+        else{clkOff=off;unlockClock();try{localStorage.setItem(LASTK,String(dev))}catch(e){}}
+        if(typeof applySub==="function")applySub();
+        if(typeof render==="function"&&user)render();
+        if(manual&&clkBad)toast("Time is still wrong.");
+      }else{
+        var last=0;try{last=+localStorage.getItem(LASTK)||0}catch(e){}
+        if(last&&Date.now()<last-CLK_TOL)lockClock("offline");
+        if(manual&&clkBad)toast("Couldn’t reach the internet.");
+      }
+    });
+  }
+  /* catch a clock change while the app is open: wall clock must move as fast as the stopwatch */
+  var wDev=Date.now(),wPerf=performance.now();
+  setInterval(function(){
+    var d=Date.now(),p=performance.now(),drift=Math.abs((d-wDev)-(p-wPerf));
+    wDev=d;wPerf=p;if(drift>5000||clkBad)checkClock();
+  },4000);
+  setInterval(function(){checkClock()},60000);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden)checkClock()});
+  addEventListener("online",function(){checkClock()});
+  addEventListener("focus",function(){checkClock()});
+
+  /* ===== Slide-to-complete (iPhone style) ===== */
+  var ARROW='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>';
+  function makeSlide(id,onDone){
+    var h=$(id),fill=el("div","fill"),lbl=el("div","lbl"),sp=el("span",null,h.getAttribute("data-label")||"Slide to confirm"),knob=el("button","knob");
+    knob.type="button";knob.innerHTML=ARROW;knob.setAttribute("aria-label",sp.textContent);lbl.appendChild(sp);h.appendChild(fill);h.appendChild(lbl);h.appendChild(knob);
+    var drag=false,x0=0,p=0,max=0,locked=false;
+    function lay(){max=Math.max(1,h.clientWidth-knob.offsetWidth-8)}
+    function set(v){p=v;var x=v*max;knob.style.transform="translateX("+x+"px)";fill.style.width=(x+knob.offsetWidth+4)+"px";lbl.style.opacity=Math.max(0,1-v*1.6)}
+    function finish(){locked=true;set(1);h.classList.add("done");knob.innerHTML=CHECK;try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}onDone()}
+    function back(){h.classList.add("snap");set(0);setTimeout(function(){h.classList.remove("snap")},320)}
+    knob.onpointerdown=function(e){if(locked||h.classList.contains("off"))return;lay();drag=true;x0=e.clientX;h.classList.remove("snap");try{knob.setPointerCapture(e.pointerId)}catch(x){}};
+    knob.onpointermove=function(e){if(!drag)return;var S=window.__s||1;set(Math.max(0,Math.min(1,((e.clientX-x0)/S)/max)))};
+    knob.onpointerup=knob.onpointercancel=function(){if(!drag)return;drag=false;if(p>=.88)finish();else back()};
+    knob.onkeydown=function(e){if((e.key==="Enter"||e.key===" ")&&!locked&&!h.classList.contains("off")){e.preventDefault();lay();finish()}};
+    h.reset=function(){locked=false;drag=false;h.classList.remove("done");knob.innerHTML=ARROW;back()};
+    h.setLabel=function(t){sp.textContent=t;knob.setAttribute("aria-label",t)};
+    h.setOff=function(b){h.classList.toggle("off",!!b)};
+    return h;
+  }
   /* ===== Cloud storage (Firestore): users/{uid}  +  users/{uid}/members/{id} ===== */
   function uref(){return db.collection("users").doc(user.uid)}
   function mref(){return uref().collection("members")}
@@ -389,7 +519,7 @@ button[disabled]{opacity:.55;cursor:default}
   function parse(d){var p=d.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
   function fmt(d){var z=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
   function expiry(m){var s=parse(m.start),d=new Date(s.getFullYear(),s.getMonth()+(+m.plan),s.getDate());if(d.getDate()!==s.getDate())d=new Date(d.getFullYear(),d.getMonth(),0);return d}
-  function daysLeft(m){var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((expiry(m)-t)/864e5)}
+  function daysLeft(m){var t=TNOW();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());return Math.round((expiry(m)-t)/864e5)}
   function show(d){return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
   function col(m,d){var f=frac(m,d);return d<=7||f<=.2?"#ff5252":f<=.5?"#ffc93c":"#3dff6e"}
   function frac(m,d){return Math.max(0,Math.min(1,d/(m.plan*30.4)))}
@@ -463,24 +593,24 @@ button[disabled]{opacity:.55;cursor:default}
     var rows=$("rows");rows.textContent="";
     [["Started",show(parse(m.start))],["Expires",show(expiry(m))],["Plan",m.plan+(+m.plan===1?" month":" months")],["Fee paid",m.fee?"₹"+m.fee:"—"],["Phone",m.phone||"—"],["Notes",m.notes||"—"]].forEach(function(r){
       var row=el("div","r");row.appendChild(el("span",null,r[0]));row.appendChild(el("b",null,r[1]));rows.appendChild(row)});
+    renewS.reset();renewS.setLabel("Slide to renew · "+m.plan+(+m.plan===1?" month":" months"));
     $("detail").classList.add("open");
   }
   $("back").onclick=function(){$("detail").classList.remove("open");openId=null;render();leave()};
   
   $("edit").onclick=function(){openSheet(openId)};
-  $("renew").onclick=function(){
-    var m=byId(openId);if(!m)return;
-    var ex=expiry(m),t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  var renewS=makeSlide("renewSlide",function(){
+    var m=byId(openId);if(!m){renewS.reset();return}
+    var ex=expiry(m),t=TNOW();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());
     var base=ex>t?ex:t;
-    if(!confirm("Renew "+m.name+" for "+m.plan+" month(s), starting "+show(base)+"?"))return;
-    if(!m.joined)m.joined=m.start;m.start=fmt(base);saveMember(m);openDetail(m.id);render();
-  };
-
+    if(!m.joined)m.joined=m.start;m.start=fmt(base);saveMember(m);
+    setTimeout(function(){openDetail(m.id);render();toast("Renewed until "+show(expiry(m)))},350);
+  });
   function openSheet(id){
     editId=id||null;var m=id?byId(id):null;
     $("sT").textContent=m?"Edit member":"Add new member";
     $("name").value=m?m.name:"";$("phone").value=m&&m.phone||"";$("age").value=m&&m.age||"";
-    $("start").value=m?m.start:fmt(new Date());$("plan").value=m?m.plan:"1";$("fee").value=m&&m.fee||"";$("notes").value=m&&m.notes||"";
+    $("start").value=m?m.start:fmt(TNOW());$("plan").value=m?m.plan:"1";$("fee").value=m&&m.fee||"";$("notes").value=m&&m.notes||"";
     $("del").style.display=m?"":"none";
     $("veil").classList.add("open");$("sheet").classList.add("open");push("form");
   }
@@ -567,7 +697,7 @@ button[disabled]{opacity:.55;cursor:default}
   $("tbS").onclick=function(){setTab("shp")};
   $("incEye").onclick=function(){incShow=!incShow;renderDash()};
   function renderDash(){
-    var now=new Date(),y=now.getFullYear(),mo=now.getMonth(),income=0,joined=0,left=0;
+    var now=TNOW(),y=now.getFullYear(),mo=now.getMonth(),income=0,joined=0,left=0;
     members.forEach(function(m){
       income+=feeOf(m);
       var j=joinedOf(m);if(j.getFullYear()===y&&j.getMonth()===mo)joined++;
@@ -693,7 +823,7 @@ button[disabled]{opacity:.55;cursor:default}
       var cv=document.createElement("canvas");cv.width=W;cv.height=H;var c=cv.getContext("2d");
       c.fillStyle="#fff";c.fillRect(0,0,W,H);c.textBaseline="middle";
       c.fillStyle="#0b2257";c.font="600 44px "+FONT;c.textAlign="left";c.fillText(gym,M,86);
-      c.fillStyle="#55627d";c.font="400 24px "+FONT;c.fillText("Members sheet · "+rows.length+" members · "+fd(new Date()),M,138);
+      c.fillStyle="#55627d";c.font="400 24px "+FONT;c.fillText("Members sheet · "+rows.length+" members · "+fd(TNOW()),M,138);
       var y=TOP;
       var hx=M;c.fillStyle="#dce6fa";c.fillRect(M,y,tw,RH);
       c.fillStyle="#0b2257";c.font="600 24px "+FONT;
@@ -741,7 +871,7 @@ button[disabled]{opacity:.55;cursor:default}
     return Promise.resolve("saved");
   }
   function exportFile(kind){
-    var rows=sheetRows(),d=new Date(),stamp=d.getFullYear()+"-"+z2(d.getMonth()+1)+"-"+z2(d.getDate());
+    var rows=sheetRows(),d=TNOW(),stamp=d.getFullYear()+"-"+z2(d.getMonth()+1)+"-"+z2(d.getDate());
     toast("Preparing "+(kind==="pdf"?"PDF":"Excel")+"…");
     setTimeout(function(){
       try{
@@ -770,20 +900,23 @@ button[disabled]{opacity:.55;cursor:default}
   function profile(){return prof}
   function applyProfile(p){var h=$("hi");h.textContent="";h.appendChild(document.createTextNode("Hi "+((p&&p.name)||"Owner").split(" ")[0]+","));h.appendChild(el("b",null,(p&&p.gym)||"Welcome!"))}
   function note(t,ok){var e=$("lErr");e.style.color=ok?"#8dffa9":"#ff9a9a";e.textContent=t||""}
-  function busy(b){$("lGo").disabled=b;$("gBtn").disabled=b}
+  function busy(b){lSlide.setOff(b);$("gBtn").disabled=b}
   var MSG={"auth/invalid-email":"That email address doesn't look right.","auth/missing-password":"Enter your password.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/email-already-in-use":"An account with this email already exists. Try signing in.","auth/weak-password":"Use a password with at least 6 characters.","auth/too-many-requests":"Too many attempts. Wait a moment and try again.","auth/network-request-failed":"No internet connection.","auth/unauthorized-domain":"This website address isn't allowed in your Firebase project. Add it under Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"This sign-in method isn't turned on in Firebase yet."};
   function msg(e){return MSG[e&&e.code]||"Something went wrong. Please try again."}
-  function setMode(m){mode=m;$("tIn").classList.toggle("on",m==="in");$("tUp").classList.toggle("on",m==="up");$("lCw").style.display=m==="up"?"":"none";$("lLabel").textContent=m==="up"?"Create account":"Sign in";$("lForgot").style.display=m==="in"?"":"none";$("lPw").autocomplete=m==="up"?"new-password":"current-password";resetEyes();note("")}
+  var lSlide=makeSlide("lSlide",function(){doLogin()});
+  function setMode(m){mode=m;$("tIn").classList.toggle("on",m==="in");$("tUp").classList.toggle("on",m==="up");$("lCw").style.display=m==="up"?"":"none";lSlide.setLabel(m==="up"?"Slide to create account":"Slide to sign in");$("lForgot").style.display=m==="in"?"":"none";$("lPw").autocomplete=m==="up"?"new-password":"current-password";resetEyes();note("")}
   $("tIn").onclick=function(){setMode("in")};
   $("tUp").onclick=function(){setMode("up")};
-  $("lForm").onsubmit=function(e){
-    e.preventDefault();if(!auth)return;
+  function doLogin(){
+    if(!auth||clkBad){lSlide.reset();return}
     var em=$("lEm").value.trim(),pw=$("lPw").value;
-    if(mode==="up"&&pw!==$("lPw2").value){note("Passwords don't match.");return}
+    if(mode==="up"&&pw!==$("lPw2").value){note("Passwords don't match.");lSlide.reset();return}
+    if(!em||!pw){note("Enter your email and password.");lSlide.reset();return}
     busy(true);note("");
     (mode==="up"?auth.createUserWithEmailAndPassword(em,pw):auth.signInWithEmailAndPassword(em,pw))
-      .catch(function(er){note(msg(er))}).then(function(){busy(false)});
-  };
+      .catch(function(er){note(msg(er))}).then(function(){busy(false);lSlide.reset()});
+  }
+  $("lForm").onsubmit=function(e){e.preventDefault();doLogin()};
   $("lForgot").onclick=function(){
     if(!auth)return;var em=$("lEm").value.trim();
     if(!em){note("Enter your email above first.");return}
@@ -872,6 +1005,7 @@ button[disabled]{opacity:.55;cursor:default}
   /* ===== Phone back button (Android) ===== */
   function onBack(){
     var cl=function(id,c){return $(id).classList.contains(c)};
+    if(cl("clock","show"))return;
     if(cl("legal","show")){$("legalX").click();return}
     if(cl("crop","open")){$("cCancel").click();return}
     if(cl("delacct","show")){if(delBusy)return;if($("dDone").style.display!=="none")return;$("dCancel").click();return}
@@ -979,15 +1113,17 @@ button[disabled]{opacity:.55;cursor:default}
   $("oProf").onclick=function(){closeSheet();swap("setup");openSetup(true)};
   $("oOut").onclick=function(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
   /* ===== Subscription: free trial + manual UPI payments ===== */
-  var ADMIN_EMAIL="rishabhmanik18@gmail.com",PRICE=29,TRIAL_DAYS=7,PAY_UPI="devraj2000@fam",PAY_WA="9991277725";
-  var sub=null,subOff=0,subUnsub=null,payMode="";
+  var ADMIN_EMAIL="rishabhmanik18@gmail.com",PRICE=29,TRIAL_DAYS=1,PAY_UPI="devraj2000@fam",PAY_TG="@hackeryt091"/* Telegram: a @username (e.g. "myname") or the phone number */;
+  var sub=null,subUnsub=null,payMode="";
   function isAdminUser(){return !!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL&&user.emailVerified)}
-  function nowMs(){return Date.now()+subOff}
+  function nowMs(){return tnow()}
+  function tgLink(v){v=String(v||"").trim();if(!v)return"https://t.me/";if(/^@?[A-Za-z][\w]{4,31}$/.test(v))return"https://t.me/"+v.replace(/^@/,"");var d=v.replace(/\D/g,"");if(d.length===10)d="91"+d;return"https://t.me/+"+d}
+  function leftTxt(ms){return ms>=864e5?Math.ceil(ms/864e5)+(Math.ceil(ms/864e5)===1?" day":" days")+" left":Math.max(1,Math.ceil(ms/36e5))+(Math.ceil(ms/36e5)<=1?" hour":" hours")+" left"}
   function infoOf(x){
     if(!x||!x.createdAt||!x.createdAt.toMillis)return{state:"load"};
     var te=x.createdAt.toMillis()+TRIAL_DAYS*864e5,pd=x.paidUntil&&x.paidUntil.toMillis?x.paidUntil.toMillis():0,n=nowMs();
-    if(pd>n)return{state:"paid",end:pd,days:Math.ceil((pd-n)/864e5)};
-    if(te>n)return{state:"trial",end:te,days:Math.ceil((te-n)/864e5)};
+    if(pd>n)return{state:"paid",end:pd,ms:pd-n,days:Math.ceil((pd-n)/864e5)};
+    if(te>n)return{state:"trial",end:te,ms:te-n,days:Math.ceil((te-n)/864e5)};
     return{state:"expired",end:Math.max(pd,te),paidBefore:pd>0};
   }
   function subRef(){return db.collection("subscriptions").doc(user.uid)}
@@ -996,41 +1132,46 @@ button[disabled]{opacity:.55;cursor:default}
     subRef().set({name:prof.name||"",gym:prof.gym||"",phone:prof.phone||"",email:user.email||""},{merge:true}).catch(function(){});
   }
   function startSub(u){
-    if(subUnsub){subUnsub();subUnsub=null}sub=null;subOff=0;
+    if(subUnsub){subUnsub();subUnsub=null}sub=null;
     var ref=db.collection("subscriptions").doc(u.uid);
+    /* trials/{email}: the trial start date is kept per e-mail and can't be deleted by the user,
+       so deleting the account and signing up again does not give a new free trial */
+    var tref=db.collection("trials").doc((u.email||u.uid).toLowerCase());
     ref.get().then(function(d){
-      if(!d.exists)return ref.set({createdAt:firebase.firestore.FieldValue.serverTimestamp(),email:u.email||""});
+      if(d.exists){tref.get().then(function(t){if(!t.exists)tref.set({createdAt:firebase.firestore.FieldValue.serverTimestamp()}).catch(function(){})}).catch(function(){});return}
+      return tref.get({source:"server"}).then(function(t){
+        if(t.exists)return t;
+        return tref.set({createdAt:firebase.firestore.FieldValue.serverTimestamp()}).then(function(){return tref.get({source:"server"})});
+      }).then(function(t){return ref.set({createdAt:t.data().createdAt,email:u.email||""})});
     }).catch(function(er){console.error(er)}).then(function(){
       if(user!==u)return;
       subUnsub=ref.onSnapshot(function(d){sub=d.exists?d.data({serverTimestamps:"estimate"}):null;applySub()},function(er){console.error(er)});
       pushSubProfile();
-      var r=uref();
-      r.set({ping:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).then(function(){return r.get({source:"server"})}).then(function(d){
-        var pg=d.data().ping;if(pg&&pg.toMillis){subOff=pg.toMillis()-Date.now();applySub()}
-      }).catch(function(){});
+      checkClock();
     });
   }
-  function stopSub(){if(subUnsub){subUnsub();subUnsub=null}sub=null;subOff=0;payMode="";$("paywall").classList.remove("show");$("subCard").style.display="none"}
+  function stopSub(){if(subUnsub){subUnsub();subUnsub=null}sub=null;payMode="";$("paywall").classList.remove("show");$("subCard").style.display="none";$("prem").classList.remove("on");$("avatar").classList.remove("gold")}
   function showPay(mode,i){
     payMode=mode;
     $("pwH").textContent=mode==="lock"?(i&&i.paidBefore?"Your subscription has ended":"Your free trial has ended"):"Subscribe to Gym Data";
     $("pwLead").textContent=mode==="lock"
       ?"To keep using Gym Data, pay ₹"+PRICE+" per month by UPI. Your members and data are safe and will be here as soon as you renew."
       :"Gym Data costs ₹"+PRICE+" per month. Pay by UPI and send us the screenshot to add a month to your account.";
-    $("pwUpi").textContent=PAY_UPI;$("pwPay").firstChild.textContent="Pay ₹"+PRICE+" with UPI app";
+    $("pwUpi").textContent=PAY_UPI;pwS.setLabel("Slide to pay ₹"+PRICE+" with UPI");pwS.reset();
     $("pwClose").style.display=mode==="lock"?"none":"";$("pwLockBtns").style.display=mode==="lock"?"":"none";
     $("paywall").classList.add("show");
   }
   function applySub(){
     var i=infoOf(sub),adm=isAdminUser(),c=$("subCard");
     $("oAdmin").style.display=adm?"":"none";
+    var prem=adm||i.state==="paid";$("prem").classList.toggle("on",prem);$("avatar").classList.toggle("gold",prem);
     if(!adm&&i.state==="expired"){showPay("lock",i)}
     else if(payMode==="lock"){payMode="";$("paywall").classList.remove("show")}
     if(adm||i.state==="load"||i.state==="expired"){c.style.display="none";return}
     var warn=i.days<=5;
     c.style.display="";c.classList.toggle("warn",warn);
     $("subT").textContent=i.state==="trial"?"Free trial":"Subscription active";
-    $("subS").textContent=(i.state==="trial"?"Ends ":"Valid until ")+fd(new Date(i.end-1))+" · "+i.days+(i.days===1?" day":" days")+" left";
+    $("subS").textContent=(i.state==="trial"?"Ends ":"Valid until ")+fd(new Date(i.end-1))+" · "+leftTxt(i.ms);
     $("subBtn").textContent=i.state==="trial"?"Subscribe":"Renew";
     $("subBtn").style.display=(i.state==="trial"||warn)?"":"none";
   }
@@ -1040,51 +1181,69 @@ button[disabled]{opacity:.55;cursor:default}
     var t=PAY_UPI;
     try{navigator.clipboard.writeText(t).then(function(){toast("UPI ID copied")},function(){prompt("Copy this UPI ID",t)})}catch(e){prompt("Copy this UPI ID",t)}
   };
-  $("pwPay").onclick=function(){
+  var pwS=makeSlide("pwSlide",function(){
+    setTimeout(function(){pwS.reset()},1800);
     location.href="upi://pay?pa="+encodeURIComponent(PAY_UPI)+"&pn="+encodeURIComponent("Gym Data")+"&am="+PRICE+"&cu=INR&tn="+encodeURIComponent("Gym Data subscription");
-  };
-  $("pwWa").onclick=function(){
+  });
+  $("pwTg").onclick=function(){
     var t="Hi, I have paid ₹"+PRICE+" for Gym Data.\nAccount: "+((user&&user.email)||"")+"\nGym: "+((prof&&prof.gym)||"");
-    window.open("https://wa.me/"+PAY_WA+"?text="+encodeURIComponent(t),"_blank");
+    try{navigator.clipboard.writeText(t).then(function(){toast("Message copied — paste it in Telegram")},function(){})}catch(e){}
+    window.open(tgLink(PAY_TG),"_blank");
   };
   $("pwOut").onclick=function(){$("paywall").classList.remove("show");payMode="";if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
   $("pwDel").onclick=function(){push("delete");openDelete()};
-  /* ---- admin: customers ---- */
-  var adRows=[];
+  /* ---- admin: customers (only the admin e-mail; Firestore rules enforce it on the server too) ---- */
+  var adRows=[],adFilter="all",AD_F=[["all","All"],["paid","Paid"],["trial","Trial"],["exp","Expired"]];
   function adStatus(r){
     var n=nowMs(),pd=r.paidUntil||0,te=r.createdAt?r.createdAt+TRIAL_DAYS*864e5:0;
-    if(pd>n)return{k:"paid",t:"Paid until "+fd(new Date(pd-1))+" · "+Math.ceil((pd-n)/864e5)+" days",c:"#3dff6e"};
-    if(te>n)return{k:"trial",t:"Trial ends "+fd(new Date(te-1))+" · "+Math.ceil((te-n)/864e5)+" days",c:"#ffc24a"};
+    if(pd>n)return{k:"paid",t:"Paid until "+fd(new Date(pd-1))+" · "+leftTxt(pd-n),c:"#3dff6e"};
+    if(te>n)return{k:"trial",t:"Trial ends "+fd(new Date(te-1))+" · "+leftTxt(te-n),c:"#ffc24a"};
     return{k:"exp",t:"Expired on "+fd(new Date(Math.max(pd,te)-1)),c:"#ff6b6b"};
   }
+  function adChips(){var c=$("adChips");c.textContent="";AD_F.forEach(function(f){var b=el("button","chip"+(adFilter===f[0]?" on":""),f[1]);b.type="button";b.onclick=function(){adFilter=f[0];adChips();adRender()};c.appendChild(b)})}
   function adRender(){
+    if(!isAdminUser())return;
     var q=$("adQ").value.trim().toLowerCase(),L=$("adList"),cnt={paid:0,trial:0,exp:0};
     adRows.forEach(function(r){cnt[adStatus(r).k]++});
     $("adT").textContent=adRows.length;$("adP").textContent=cnt.paid;$("adR").textContent=cnt.trial;$("adE").textContent=cnt.exp;
     L.textContent="";
-    var rows=adRows.filter(function(r){return!q||((r.gym||"")+" "+(r.name||"")+" "+(r.email||"")+" "+(r.phone||"")).toLowerCase().indexOf(q)>=0});
+    var rows=adRows.filter(function(r){return(adFilter==="all"||adStatus(r).k===adFilter)&&(!q||((r.gym||"")+" "+(r.name||"")+" "+(r.email||"")+" "+(r.phone||"")).toLowerCase().indexOf(q)>=0)});
     if(!rows.length){L.appendChild(el("div","empty",adRows.length?"No match.":"No customers yet."));return}
     rows.forEach(function(r){
       var c=el("div","glass ac"),st=adStatus(r);
       c.appendChild(el("h3",null,r.gym||r.name||"(profile not filled yet)"));
       c.appendChild(el("p",null,[r.name,r.phone].filter(Boolean).join(" · ")||"—"));
       c.appendChild(el("p",null,r.email||""));
+      c.appendChild(el("p",null,"Joined "+(r.createdAt?fd(new Date(r.createdAt)):"—")));
       var x=el("div","stx",st.t);x.style.color=st.c;c.appendChild(x);
+      var sel=el("div","ad-sel"),sl=document.createElement("select");sl.className="f";sl.setAttribute("aria-label","Months to add");
+      for(var k=1;k<=12;k++){var o=document.createElement("option");o.value=k;o.textContent=k+(k===1?" month":" months");sl.appendChild(o)}
+      sl.value="1";
+      var add=el("button","mini go","Add");add.type="button";add.onclick=function(){adExtend(r,+sl.value)};
+      sel.appendChild(sl);sel.appendChild(add);c.appendChild(sel);
       var a=el("div","acts");
-      [[1,"+1 month"],[3,"+3 months"],[12,"+12 months"]].forEach(function(m){
-        var b=el("button","mini",m[1]);b.type="button";b.onclick=function(){adExtend(r,m[0])};a.appendChild(b)});
-      if(r.phone){var w=el("button","mini","WhatsApp");w.type="button";w.onclick=function(){var ph=String(r.phone).replace(/\D/g,"");if(ph.length===10)ph="91"+ph;window.open("https://wa.me/"+ph,"_blank")};a.appendChild(w)}
+      if(r.phone){var w=el("button","mini","Telegram");w.type="button";w.onclick=function(){window.open(tgLink(r.phone),"_blank")};a.appendChild(w)}
+      if(st.k==="paid"){var rv=el("button","mini red","Remove paid time");rv.type="button";rv.onclick=function(){adRevoke(r)};a.appendChild(rv)}
       c.appendChild(a);L.appendChild(c);
     });
   }
   function adExtend(r,mo){
+    if(!isAdminUser())return;
     if(!confirm("Add "+mo+(mo===1?" month":" months")+" for "+(r.gym||r.name||r.email)+"?"))return;
     var base=Math.max(r.paidUntil||0,nowMs()),d=new Date(base);d.setMonth(d.getMonth()+mo);
     db.collection("subscriptions").doc(r.id).update({paidUntil:firebase.firestore.Timestamp.fromDate(d)}).then(function(){
       r.paidUntil=d.getTime();adRender();toast("Added "+mo+(mo===1?" month":" months"));
     }).catch(function(er){console.error(er);alert("Could not update. "+(er&&er.code||""))});
   }
+  function adRevoke(r){
+    if(!isAdminUser())return;
+    if(!confirm("Remove ALL paid time for "+(r.gym||r.name||r.email)+"? They will go back to trial/expired."))return;
+    db.collection("subscriptions").doc(r.id).update({paidUntil:firebase.firestore.Timestamp.fromDate(new Date(nowMs()))}).then(function(){
+      r.paidUntil=nowMs();adRender();toast("Paid time removed");
+    }).catch(function(er){console.error(er);alert("Could not update. "+(er&&er.code||""))});
+  }
   function adLoad(){
+    if(!isAdminUser())return;
     $("adList").textContent="";$("adList").appendChild(el("div","empty","Loading…"));
     db.collection("subscriptions").get({source:"server"}).then(function(qs){
       adRows=qs.docs.map(function(d){var x=d.data({serverTimestamps:"estimate"});
@@ -1092,7 +1251,7 @@ button[disabled]{opacity:.55;cursor:default}
       adRows.sort(function(a,b){return b.createdAt-a.createdAt});adRender();
     }).catch(function(er){console.error(er);$("adList").textContent="";$("adList").appendChild(el("div","empty","Could not load customers. Check your internet and the Firestore rules."))});
   }
-  $("oAdmin").onclick=function(){closeSheet();leave();$("admin").classList.add("show");adLoad()};
+  $("oAdmin").onclick=function(){if(!isAdminUser())return;closeSheet();leave();$("admin").classList.add("show");adChips();adLoad()};
   $("adBack").onclick=function(){$("admin").classList.remove("show")};
   $("adRef").onclick=adLoad;$("adQ").oninput=adRender;
   function startSync(){
@@ -1147,7 +1306,7 @@ button[disabled]{opacity:.55;cursor:default}
     });
   }
   function leaveSession(){
-    stopSub();$("admin").classList.remove("show");
+    stopSub();$("admin").classList.remove("show");adRows=[];
     if(unsub){unsub();unsub=null}user=null;prof=null;ownerPhoto="";ownerPhotoSrc="";paint();st=[];editing=false;closeSheet();$("detail").classList.remove("open");openId=null;members=[];setTab("dash");render();
     $("lPw").value="";$("lPw2").value="";setMode("in");showPage("login");
   }
@@ -1164,6 +1323,9 @@ button[disabled]{opacity:.55;cursor:default}
       auth.onAuthStateChanged(function(u){if(u)enter(u);else leaveSession()});
     }catch(e){showPage("login");busy(true);note("Could not start Firebase. Check your config.")}
   }
+  $("ckGo").onclick=function(){checkClock(true)};
+  try{if(NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener("appStateChange",function(s){if(s&&s.isActive)checkClock()})}catch(x){}
+  checkClock();
   initAuth();
 })();
 </script>
