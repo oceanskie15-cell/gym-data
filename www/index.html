@@ -107,6 +107,11 @@ button[disabled]{opacity:.55;cursor:default}
 .pw{position:relative}.pw .f{padding-right:46px}
 .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center;padding:0}
 .eye svg{width:20px;height:20px}.eye .s-hide{display:none}.eye.on{color:#fff}.eye.on .s-show{display:none}.eye.on .s-hide{display:block}
+.opt.danger{color:#ff9a9a}
+.pill.danger{background:#ff6b6b;color:#fff}
+.pill.danger[disabled]{opacity:.6}
+.warn{font-size:13px;line-height:1.5;color:var(--muted);margin:0 0 6px}
+.warn b{color:#fff;font-weight:600}
 .chk{display:flex;align-items:flex-start;gap:10px;margin:18px 2px 0;font-size:12px;line-height:1.4;color:var(--text);cursor:pointer}
 .chk input{flex:none;width:20px;height:20px;margin:0;accent-color:#3dff6e}
 </style>
@@ -184,6 +189,27 @@ button[disabled]{opacity:.55;cursor:default}
     </form>
   </div>
 
+  <div class="page" id="delacct">
+    <div class="brand"><i class="logo">G</i>Gym Data</div>
+    <div id="dBody">
+      <h1>Delete your account</h1>
+      <p class="lead">This permanently deletes your login, your details and photo, and <b>every member record</b>. It can’t be undone.</p>
+      <form id="dForm" novalidate>
+        <div id="dPwWrap" style="display:none"><label>Your password</label><div class="pw"><input class="f" id="dPw" type="password" autocomplete="current-password"><button type="button" class="eye" id="eyeC" aria-label="Show password"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button></div></div>
+        <p class="warn" id="dGNote" style="display:none">You’ll be asked to confirm with Google first.</p>
+        <label>Type DELETE to confirm</label><input class="f" id="dType" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <div class="err" id="dErr"></div>
+        <button class="pill danger" id="dGo" type="submit"><span id="dLabel">Delete account permanently</span><i>→</i></button>
+        <button class="ghost" id="dCancel" type="button">Cancel</button>
+      </form>
+    </div>
+    <div id="dDone" style="display:none">
+      <h1>Account deleted</h1>
+      <p class="lead">Your account and all its data have been deleted.</p>
+      <button class="pill" id="dOk" type="button">Close<i>→</i></button>
+    </div>
+  </div>
+
   <input type="file" id="fGal" accept="image/*" hidden>
   <input type="file" id="fCam" accept="image/*" capture="user" hidden>
   <div class="veil" id="veil"></div>
@@ -196,6 +222,7 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="opt" id="oProf">✏️&nbsp; Edit my details</button>
     <button class="opt" id="oOut">↪️&nbsp; Sign out</button>
     <button class="opt" id="oRem">🗑️&nbsp; Remove photo</button>
+    <button class="opt danger" id="oDel">⚠️&nbsp; Delete my account</button>
     <button class="opt can" id="oCan">Cancel</button>
   </div>
   <div class="crop" id="crop">
@@ -381,6 +408,7 @@ button[disabled]{opacity:.55;cursor:default}
   function leaveAll(){if(!st.length)return;if(H){try{history.go(-st.length);return}catch(e){H=false}}st=[];sync("")}
   function dismiss(){closeSheet();leave()}
   function sync(h){if(editing&&h!=="setup"){editing=false;$("setup").classList.remove("show")}
+    if(h!=="delete"&&!delBusy)$("delacct").classList.remove("show");
     if(h!=="adjust")$("crop").classList.remove("open");
     if(h==="photo"){$("veil").classList.add("open");$("pmenu").classList.add("open");$("sheet").classList.remove("open")}
     else{$("pmenu").classList.remove("open");if(h==="form"){$("veil").classList.add("open");$("sheet").classList.add("open")}else{$("sheet").classList.remove("open");$("veil").classList.remove("open")}}
@@ -398,7 +426,7 @@ button[disabled]{opacity:.55;cursor:default}
     projectId:"gym-app-7bc62",
     appId:"1:341976180302:web:fb59ab81bd2fe19c5d051f"
   };
-  var auth=null,db=null,unsub=null,prof=null,ownerPhoto="",ownerPhotoSrc="",user=null,editing=false,mode="in",LEG="gym_legacy_claimed";
+  var delBusy=false,delIsPw=false,delStage="",auth=null,db=null,unsub=null,prof=null,ownerPhoto="",ownerPhotoSrc="",user=null,editing=false,mode="in",LEG="gym_legacy_claimed";
   var NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
   function FA(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication}
   function showPage(id){["boot","login","setup"].forEach(function(p){$(p).classList.toggle("show",p===id)})}
@@ -448,10 +476,81 @@ button[disabled]{opacity:.55;cursor:default}
     }).then(function(){busy(false)});
   };
   function eye(bid,iid){var b=$(bid),i=$(iid);b.onclick=function(){var show=i.type==="password";i.type=show?"text":"password";b.classList.toggle("on",show);b.setAttribute("aria-label",show?"Hide password":"Show password")}}
-  function resetEyes(){[["eyeA","lPw"],["eyeB","lPw2"]].forEach(function(x){$(x[1]).type="password";$(x[0]).classList.remove("on");$(x[0]).setAttribute("aria-label","Show password")})}
-  eye("eyeA","lPw");eye("eyeB","lPw2");
+  function resetEyes(){[["eyeA","lPw"],["eyeB","lPw2"],["eyeC","dPw"]].forEach(function(x){$(x[1]).type="password";$(x[0]).classList.remove("on");$(x[0]).setAttribute("aria-label","Show password")})}
+  eye("eyeA","lPw");eye("eyeB","lPw2");eye("eyeC","dPw");
   $("bRetry").onclick=function(){if(user)enter(user)};
   $("bOut").onclick=function(){if(auth)auth.signOut()};
+  /* ===== Delete account ===== */
+  function openDelete(){
+    delIsPw=!!(user.providerData&&user.providerData.some(function(p){return p.providerId==="password"}));
+    $("dPwWrap").style.display=delIsPw?"":"none";$("dGNote").style.display=delIsPw?"none":"";
+    $("dPw").value="";$("dType").value="";$("dErr").textContent="";resetEyes();
+    $("dBody").style.display="";$("dDone").style.display="none";
+    $("dGo").disabled=false;$("dCancel").disabled=false;$("dLabel").textContent="Delete account permanently";
+    $("delacct").classList.add("show");
+  }
+  function reauth(u){
+    delStage="reauth";
+    if(delIsPw)return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$("dPw").value));
+    if(NATIVE){
+      var fa=FA();if(!fa)return Promise.reject({code:"no-plugin"});
+      return fa.signInWithGoogle().then(function(r){
+        var t=r&&r.credential&&r.credential.idToken;if(!t)throw{code:"no-id-token"};
+        return u.reauthenticateWithCredential(firebase.auth.GoogleAuthProvider.credential(t));
+      });
+    }
+    return u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());
+  }
+  function wipeData(){
+    delStage="data";
+    if(unsub){unsub();unsub=null}
+    return mref().get({source:"server"}).then(function(qs){
+      var refs=qs.docs.map(function(d){return d.ref}),chunks=[];
+      for(var i=0;i<refs.length;i+=400)chunks.push(refs.slice(i,i+400));
+      return chunks.reduce(function(p,c){return p.then(function(){var b=db.batch();c.forEach(function(r){b.delete(r)});return b.commit()})},Promise.resolve());
+    }).then(function(){return uref().delete()});
+  }
+  function delFail(er){
+    var code=(er&&er.code)||"",m=String((er&&(er.message||er.code))||""),t;
+    if(delStage==="reauth"){
+      if(/cancel|popup-closed/i.test(m+code))t="Cancelled. Nothing was deleted.";
+      else if(code==="auth/wrong-password"||code==="auth/invalid-credential"||code==="auth/invalid-login-credentials")t="Wrong password. Nothing was deleted.";
+      else if(code==="auth/user-mismatch")t="That is a different account. Nothing was deleted.";
+      else if(code==="auth/network-request-failed")t="No internet connection. Nothing was deleted.";
+      else if(code==="auth/too-many-requests")t="Too many attempts. Wait a moment and try again. Nothing was deleted.";
+      else t="Couldn’t confirm it’s you ("+(code||"error")+"). Nothing was deleted.";
+    }else if(delStage==="data"){
+      t="Some data couldn’t be deleted ("+(code||"error")+"). Check your internet connection and try again.";
+      if(user&&db)startSync();
+    }else{
+      t="Your data was deleted, but your login couldn’t be removed ("+(code||"error")+"). Tap the button again to retry. If it keeps failing, email rishabhmanik18@gmail.com.";
+      if(user&&db)startSync();
+    }
+    delBusy=false;$("dGo").disabled=false;$("dCancel").disabled=false;$("dLabel").textContent="Delete account permanently";
+    $("dErr").textContent=t;
+  }
+  $("oDel").onclick=function(){closeSheet();swap("delete");openDelete()};
+  $("dCancel").onclick=function(){if(delBusy)return;$("delacct").classList.remove("show");leave()};
+  $("dForm").onsubmit=function(e){
+    e.preventDefault();if(delBusy||!user)return;
+    var u=user,err=function(t){$("dErr").textContent=t};
+    if($("dType").value.trim().toUpperCase()!=="DELETE"){err("Type DELETE to confirm.");return}
+    if(delIsPw&&!$("dPw").value){err("Enter your password.");return}
+    if(navigator.onLine===false){err("You need an internet connection to delete your account.");return}
+    delBusy=true;$("dGo").disabled=true;$("dCancel").disabled=true;err("");$("dLabel").textContent="Deleting…";
+    reauth(u).then(function(){return wipeData()}).then(function(){
+      delStage="auth";return u.delete();
+    }).then(function(){
+      try{if(NATIVE&&FA())FA().signOut()}catch(x){}
+      try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf("gym_")===0&&(k.indexOf(u.uid)>=0||localStorage.getItem(k)===u.uid))localStorage.removeItem(k)}}catch(x){}
+      delBusy=false;$("dBody").style.display="none";$("dDone").style.display="";
+    }).catch(delFail);
+  };
+  $("dOk").onclick=function(){
+    var done=false;function go(){if(done)return;done=true;location.reload()}
+    setTimeout(go,2000);
+    try{db.terminate().then(function(){return db.clearPersistence()}).catch(function(){}).then(go)}catch(x){go()}
+  };
   function openSetup(edit){
     editing=edit;var p=profile()||{};
     $("oName").value=p.name||(user.displayName||"");$("oGym").value=p.gym||"";$("oPhone").value=p.phone||"";$("oCity").value=p.city||"";$("oTerms").checked=!!p.terms;
