@@ -95,6 +95,14 @@ label{display:block;font-size:11px;color:var(--muted);margin:12px 0 5px}
 .legal .lb{flex:none;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#0b2257;color:#fff;font-size:14px}
 .legal .lb button{border:1px solid rgba(255,255,255,.4);background:transparent;color:#fff;border-radius:999px;padding:6px 16px;font:inherit;font-size:13px;cursor:pointer}
 .legal iframe{flex:1;width:100%;border:0;background:#fff}
+.lacc{display:none;flex:none;background:#0b2257;color:#fff;padding:12px 16px 16px;font-size:13px;line-height:1.4}
+.legal.acc .lacc{display:block}
+.lacc p{margin:0 0 8px;color:#c8d4f0}
+.lacc label{display:flex;gap:10px;align-items:flex-start;margin:8px 0;cursor:pointer}
+.lacc input{flex:none;width:20px;height:20px;margin:0;accent-color:#3dff6e}
+.lacc button{width:100%;margin-top:8px;border:0;border-radius:999px;padding:13px;background:#3dff6e;color:#04122b;font:inherit;font-weight:600;font-size:14px;cursor:pointer}
+.lacc button[disabled]{opacity:.4;cursor:default}
+.lacc.lock label{opacity:.5}
 .rd{display:flex;gap:10px;margin:18px 0 0}
 .rd button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 8px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:13px;cursor:pointer}
 .rd button small{font-size:11px;color:var(--muted)}
@@ -187,7 +195,7 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="linkbtn" id="lForgot" type="button">Forgot password?</button>
     <div class="or">or</div>
     <button class="gbtn" id="gBtn" type="button"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.6 5.9c4.4-4.1 7-10.1 7-17.6z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
-    <p class="legalnote">By continuing you agree to our <a href="terms.html" data-legal="Terms &amp; Conditions">Terms &amp; Conditions</a> and <a href="privacy.html" data-legal="Privacy Policy">Privacy Policy</a>.</p>
+    <p class="legalnote">By continuing you agree to our <a href="legal.html#terms" data-legal="Terms &amp; Conditions">Terms &amp; Conditions</a> and <a href="legal.html#privacy" data-legal="Privacy Policy">Privacy Policy</a>.</p>
   </div>
   <div class="page" id="setup">
     <div class="brand"><i class="logo">G</i>Gym Data</div>
@@ -197,9 +205,9 @@ button[disabled]{opacity:.55;cursor:default}
       <label>Your name *</label><input class="f" id="oName" autocomplete="name">
       <label>Gym name *</label><input class="f" id="oGym">
       <div class="two"><div><label>Phone</label><input class="f" id="oPhone" type="tel"></div><div><label>City</label><input class="f" id="oCity"></div></div>
-      <div class="rd"><button type="button" id="rdT"><span>📄 Terms &amp; Conditions</span><small>Tap to read</small></button><button type="button" id="rdP"><span>🔒 Privacy Policy</span><small>Tap to read</small></button></div>
-      <p class="rdhint" id="rdHint">Read both documents to the end to enable the checkbox.</p>
-      <label class="chk lock" id="chkL"><input type="checkbox" id="oTerms" disabled><span>I have read and agree to the Terms &amp; Conditions and the Privacy Policy *</span></label>
+      
+      <p class="rdhint" id="rdHint">Tap the checkbox to read the Terms &amp; Privacy Policy. You need to scroll to the end to accept.</p>
+      <label class="chk lock" id="chkL"><input type="checkbox" id="oTerms"><span>I agree to the <a href="legal.html#terms" data-legal="Terms &amp; Conditions">Terms &amp; Conditions</a> and <a href="legal.html#privacy" data-legal="Privacy Policy">Privacy Policy</a> *</span></label>
       <div class="err" id="sErr"></div>
       <button class="pill" type="submit"><span id="sGo">Continue</span><i>→</i></button>
       <button class="ghost" type="button" id="sCancel" style="display:none">Cancel</button>
@@ -229,7 +237,11 @@ button[disabled]{opacity:.55;cursor:default}
 
   <input type="file" id="fGal" accept="image/*" hidden>
   <input type="file" id="fCam" accept="image/*" capture="user" hidden>
-  <div class="legal" id="legal"><div class="lb"><b id="legalT">Privacy Policy</b><button type="button" id="legalX">Close</button></div><iframe id="legalF" title="Legal"></iframe></div>
+  <div class="legal" id="legal"><div class="lb"><b id="legalT">Terms &amp; Privacy</b><button type="button" id="legalX">Close</button></div><iframe id="legalF" title="Terms and Privacy"></iframe>
+    <div class="lacc lock" id="lAcc"><p id="lMsg">Scroll to the end of the Terms and Privacy Policy to continue.</p>
+      <label><input type="checkbox" id="lAgree" disabled><span>I have read and agree to the Terms &amp; Conditions and the Privacy Policy</span></label>
+      <button type="button" id="lOk" disabled>Accept &amp; continue</button></div>
+  </div>
   <div class="veil" id="veil"></div>
   <div class="sheet" id="pmenu">
     <div class="grab"></div>
@@ -500,27 +512,22 @@ button[disabled]{opacity:.55;cursor:default}
   $("bRetry").onclick=function(){if(user)enter(user)};
   $("bOut").onclick=function(){if(auth)auth.signOut()};
   /* ===== Terms & Privacy viewer ===== */
-  var readT=false,readP=false;
+  var readAll=false,accMode=false;
   function syncTerms(){
-    var ok=readT&&readP,cb=$("oTerms");
-    [["rdT",readT],["rdP",readP]].forEach(function(x){var b=$(x[0]);b.classList.toggle("done",x[1]);b.querySelector("small").textContent=x[1]?"✓ Read":"Tap to read"});
-    cb.disabled=!ok;if(!ok)cb.checked=false;
-    $("chkL").classList.toggle("lock",!ok);
-    $("rdHint").style.display=ok?"none":"";
+    $("chkL").classList.toggle("lock",!readAll);
+    $("rdHint").style.display=readAll?"none":"";
   }
-  function legalKind(){
-    try{var n=$("legalF").contentWindow.location.pathname;if(/terms\.html$/.test(n))return"T";if(/privacy\.html$/.test(n))return"P"}catch(x){}
-    return"";
+  function unlockAcc(){
+    $("lAcc").classList.remove("lock");$("lAgree").disabled=false;
+    $("lMsg").textContent="Tick the box, then continue.";
   }
+  function lSync(){$("lOk").disabled=!$("lAgree").checked}
+  $("lAgree").onchange=lSync;
   function legalCheck(){
-    var k=legalKind();if(!k)return;
+    if(!accMode)return;
     try{
       var d=$("legalF").contentDocument,el=d.scrollingElement||d.documentElement;
-      if(el.scrollTop+el.clientHeight>=el.scrollHeight-60){
-        if(k==="T"&&!readT){readT=true;syncTerms()}
-        if(k==="P"&&!readP){readP=true;syncTerms()}
-      }
-      $("legalT").textContent=(k==="T"?"Terms & Conditions":"Privacy Policy")+((k==="T"?readT:readP)?" ✓":" – scroll to the end");
+      if(el.scrollTop+el.clientHeight>=el.scrollHeight-60)unlockAcc();
     }catch(x){}
   }
   $("legalF").onload=function(){
@@ -531,15 +538,31 @@ button[disabled]{opacity:.55;cursor:default}
     }catch(x){}
     legalCheck();setTimeout(legalCheck,400);
   };
-  function openLegal(src,t){$("legalT").textContent=t;$("legalF").src=src;$("legal").classList.add("show")}
+  function openLegal(anchor,acc){
+    accMode=!!acc;$("legal").classList.toggle("acc",accMode);
+    $("legalT").textContent=accMode?"Terms & Privacy Policy":(anchor==="#privacy"?"Privacy Policy":"Terms & Privacy");
+    $("lAcc").classList.add("lock");$("lAgree").disabled=true;
+    $("lAgree").checked=false;lSync();
+    $("lMsg").textContent="Scroll to the end of the Terms and Privacy Policy to continue.";
+    $("legalF").src="legal.html"+(accMode?"":(anchor||""));
+    $("legal").classList.add("show");
+    if(accMode&&readAll){unlockAcc();$("lAgree").checked=true;lSync()}
+  }
   $("legalX").onclick=function(){$("legal").classList.remove("show");$("legalF").removeAttribute("src")};
+  $("lOk").onclick=function(){
+    if($("lOk").disabled)return;
+    readAll=true;$("oTerms").checked=true;syncTerms();
+    $("legalX").click();
+  };
   document.addEventListener("click",function(e){
     var a=e.target.closest&&e.target.closest("a[data-legal]");if(!a)return;
-    e.preventDefault();e.stopPropagation();openLegal(a.getAttribute("href"),a.getAttribute("data-legal"));
+    e.preventDefault();e.stopPropagation();
+    openLegal(/terms/i.test(a.getAttribute("href"))?"#terms":"#privacy",!!a.closest("#setup"));
   },true);
-  $("rdT").onclick=function(){openLegal("terms.html","Terms & Conditions")};
-  $("rdP").onclick=function(){openLegal("privacy.html","Privacy Policy")};
-  $("oPriv").onclick=function(){closeSheet();openLegal("privacy.html","Privacy Policy")};
+  $("chkL").addEventListener("click",function(e){
+    if(!readAll){e.preventDefault();openLegal("",true)}
+  });
+  $("oPriv").onclick=function(){closeSheet();openLegal("#privacy",false)};
   /* ===== Phone back button (Android) ===== */
   function onBack(){
     var cl=function(id,c){return $(id).classList.contains(c)};
@@ -627,7 +650,7 @@ button[disabled]{opacity:.55;cursor:default}
   };
   function openSetup(edit){
     editing=edit;var p=profile()||{};
-    $("oName").value=p.name||(user.displayName||"");$("oGym").value=p.gym||"";$("oPhone").value=p.phone||"";$("oCity").value=p.city||"";readT=readP=!!p.terms;syncTerms();$("oTerms").checked=!!p.terms;
+    $("oName").value=p.name||(user.displayName||"");$("oGym").value=p.gym||"";$("oPhone").value=p.phone||"";$("oCity").value=p.city||"";readAll=!!p.terms;syncTerms();$("oTerms").checked=!!p.terms;
     $("sH").textContent=edit?"Edit your details":"Tell us about you";
     $("sWho").textContent="Signed in as "+(user.email||"your account")+". These details appear on your home screen.";
     $("sGo").textContent=edit?"Save":"Continue";$("sCancel").style.display=edit?"":"none";$("sErr").textContent="";
@@ -637,8 +660,7 @@ button[disabled]{opacity:.55;cursor:default}
     e.preventDefault();
     var n=$("oName").value.trim(),g=$("oGym").value.trim();
     if(!n||!g){$("sErr").textContent="Please enter your name and gym name.";return}
-    if(!(readT&&readP)){$("sErr").textContent="Please read the Terms & Conditions and the Privacy Policy to the end first.";return}
-    if(!$("oTerms").checked){$("sErr").textContent="Please accept the Terms & Conditions to continue.";return}
+    if(!readAll||!$("oTerms").checked){$("sErr").textContent="Please read and accept the Terms & Conditions and Privacy Policy to continue.";return}
     var p={name:n,gym:g,phone:$("oPhone").value.trim(),city:$("oCity").value.trim(),terms:true};
     prof=p;uref().set({profile:p},{merge:true}).catch(fail);
     $("sErr").textContent="";applyProfile(p);
