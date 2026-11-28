@@ -112,6 +112,7 @@ button[disabled]{opacity:.55;cursor:default}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
 <div class="phone">
@@ -151,7 +152,7 @@ button[disabled]{opacity:.55;cursor:default}
     
   </div>
 
-  <div class="page show" id="boot"><div class="brand"><i class="logo">G</i>Gym Data</div><p class="lead" style="margin-top:30px">Loading…</p></div>
+  <div class="page show" id="boot"><div class="brand"><i class="logo">G</i>Gym Data</div><p class="lead" id="bMsg" style="margin-top:30px">Loading…</p><button class="ghost" id="bRetry" type="button" style="display:none">Try again</button><button class="linkbtn" id="bOut" type="button" style="display:none">Sign out</button></div>
   <div class="page" id="login">
     <div class="brand"><i class="logo">G</i>Gym Data</div>
     <h1>Welcome back</h1>
@@ -223,8 +224,13 @@ button[disabled]{opacity:.55;cursor:default}
 (function(){
   var KEY="gym_members_v1",members=[],editId=null,openId=null,filter="all";
   function $(i){return document.getElementById(i)}
-  function load(){try{members=JSON.parse(localStorage.getItem(KEY)||"[]")||[]}catch(e){members=[]}}
-  function persist(){try{localStorage.setItem(KEY,JSON.stringify(members))}catch(e){alert("Could not save data in this browser.")}}
+  /* ===== Cloud storage (Firestore): users/{uid}  +  users/{uid}/members/{id} ===== */
+  function uref(){return db.collection("users").doc(user.uid)}
+  function mref(){return uref().collection("members")}
+  function fail(er){console.error(er);alert("Could not save to your account. Please check your internet connection.")}
+  function saveMember(m){if(!db||!user)return;mref().doc(m.id).set(m).catch(fail)}
+  function delMember(id){if(!db||!user)return;mref().doc(id).delete().catch(fail)}
+  function savePhoto(){if(!db||!user)return;uref().set({photo:ownerPhoto,photoSrc:ownerPhotoSrc},{merge:true}).catch(fail)}
   function parse(d){var p=d.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
   function fmt(d){var z=function(n){return String(n).padStart(2,"0")};return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate())}
   function expiry(m){var s=parse(m.start),d=new Date(s.getFullYear(),s.getMonth()+(+m.plan),s.getDate());if(d.getDate()!==s.getDate())d=new Date(d.getFullYear(),d.getMonth(),0);return d}
@@ -311,7 +317,7 @@ button[disabled]{opacity:.55;cursor:default}
     var ex=expiry(m),t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());
     var base=ex>t?ex:t;
     if(!confirm("Renew "+m.name+" for "+m.plan+" month(s), starting "+show(base)+"?"))return;
-    m.start=fmt(base);persist();openDetail(m.id);render();
+    m.start=fmt(base);saveMember(m);openDetail(m.id);render();
   };
 
   function openSheet(id){
@@ -329,24 +335,25 @@ button[disabled]{opacity:.55;cursor:default}
     var name=$("name").value.trim(),start=$("start").value;
     if(!name||!start){alert("Please enter name and start date.");return}
     var rec={name:name,phone:$("phone").value.trim(),age:$("age").value,start:start,plan:$("plan").value,fee:$("fee").value,notes:$("notes").value.trim()};
-    if(editId){Object.assign(byId(editId),rec)}else{rec.id="m"+Date.now();members.push(rec)}
-    persist();closeSheet();render();if(editId&&openId)openDetail(openId);leave();
+    var tgt;
+    if(editId){tgt=byId(editId);Object.assign(tgt,rec)}else{rec.id="m"+Date.now();members.push(rec);tgt=rec}
+    saveMember(tgt);closeSheet();render();if(editId&&openId)openDetail(openId);leave();
   };
   $("del").onclick=function(){
     if(!confirm("Delete this member permanently?"))return;
-    members=members.filter(function(x){return x.id!==editId});persist();closeSheet();
+    var delId=editId;members=members.filter(function(x){return x.id!==delId});delMember(delId);closeSheet();
     $("detail").classList.remove("open");openId=null;render();leaveAll();
   };
   $("q").oninput=render;
   var PK="gym_owner_photo";
-  function paint(){var u="";try{u=localStorage.getItem(PK)||""}catch(e){}var a=$("avatar");a.style.backgroundImage=u?"url('"+u+"')":"";a.textContent=u?"":"👤";$("oRem").style.display=u?"":"none"}
+  function paint(){var u=ownerPhoto;var a=$("avatar");a.style.backgroundImage=u?"url('"+u+"')":"";a.textContent=u?"":"👤";$("oRem").style.display=u?"":"none"}
   function pick(file){if(!file)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,700/Math.max(im.width,im.height)),sc=document.createElement("canvas");sc.width=Math.round(im.width*m);sc.height=Math.round(im.height*m);sc.getContext("2d").drawImage(im,0,0,sc.width,sc.height);closeSheet();openCrop(sc)};im.onerror=function(){alert("Could not read that image.")};im.src=r.result};r.readAsDataURL(file)}
-  $("avatar").onclick=function(){paint();var has="";try{has=localStorage.getItem(PK2)||""}catch(e){}$("oAdj").style.display=has&&$("oRem").style.display!=="none"?"":"none";$("veil").classList.add("open");$("pmenu").classList.add("open");push("photo")};
+  $("avatar").onclick=function(){paint();var has=ownerPhotoSrc;$("oAdj").style.display=has&&$("oRem").style.display!=="none"?"":"none";$("veil").classList.add("open");$("pmenu").classList.add("open");push("photo")};
   $("oGal").onclick=function(){$("fGal").click()};
   $("oCam").onclick=function(){$("fCam").click()};
   $("fGal").onchange=function(){pick(this.files[0]);this.value=""};
   $("fCam").onchange=function(){pick(this.files[0]);this.value=""};
-  $("oRem").onclick=function(){try{localStorage.removeItem(PK);localStorage.removeItem(PK2)}catch(e){}paint();dismiss()};
+  $("oRem").onclick=function(){ownerPhoto="";ownerPhotoSrc="";savePhoto();paint();dismiss()};
   $("oCan").onclick=dismiss;
   var PK2="gym_owner_photo_src",V=260,cimg=null,cz=1,cx=0,cy=0,cb=1,cv=$("cv"),cc=cv.getContext("2d"),ptrs={},pd=0;
   function cdim(){var s=cb*cz;return{w:cimg.width*s,h:cimg.height*s}}
@@ -363,8 +370,8 @@ button[disabled]{opacity:.55;cursor:default}
   $("cReset").onclick=function(){cx=cy=0;setZ(1)};
   $("cCancel").onclick=function(){$("crop").classList.remove("open");leave()};
   $("cSave").onclick=function(){var S=240,k=S/V,c=document.createElement("canvas");c.width=c.height=S;var d=cdim();c.getContext("2d").drawImage(cimg,(V/2-d.w/2+cx)*k,(V/2-d.h/2+cy)*k,d.w*k,d.h*k);
-    try{localStorage.setItem(PK,c.toDataURL("image/jpeg",.88));if(cimg.toDataURL)localStorage.setItem(PK2,cimg.toDataURL("image/jpeg",.85))}catch(e){alert("Could not save the photo.")}paint();$("crop").classList.remove("open");leave()};
-  $("oAdj").onclick=function(){var u="";try{u=localStorage.getItem(PK2)||""}catch(e){}if(!u)return;var im=new Image();im.onload=function(){closeSheet();openCrop(im)};im.src=u};
+    try{ownerPhoto=c.toDataURL("image/jpeg",.88);if(cimg.toDataURL)ownerPhotoSrc=cimg.toDataURL("image/jpeg",.85);savePhoto()}catch(e){alert("Could not save the photo.")}paint();$("crop").classList.remove("open");leave()};
+  $("oAdj").onclick=function(){var u=ownerPhotoSrc;if(!u)return;var im=new Image();im.onload=function(){closeSheet();openCrop(im)};im.src=u};
   function fit(){var s=innerWidth>=430?Math.min((innerWidth-16)/390,(innerHeight-16)/844,1):1;window.__s=s;document.documentElement.style.setProperty("--s",s)}
   addEventListener("resize",fit);fit();
   var st=[],H=true;
@@ -391,11 +398,11 @@ button[disabled]{opacity:.55;cursor:default}
     projectId:"gym-app-7bc62",
     appId:"1:341976180302:web:fb59ab81bd2fe19c5d051f"
   };
-  var auth=null,user=null,editing=false,mode="in",LEG="gym_legacy_claimed";
+  var auth=null,db=null,unsub=null,prof=null,ownerPhoto="",ownerPhotoSrc="",user=null,editing=false,mode="in",LEG="gym_legacy_claimed";
   var NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
   function FA(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication}
   function showPage(id){["boot","login","setup"].forEach(function(p){$(p).classList.toggle("show",p===id)})}
-  function profile(){try{return JSON.parse(localStorage.getItem("gym_owner_profile_"+user.uid)||"null")}catch(e){return null}}
+  function profile(){return prof}
   function applyProfile(p){var h=$("hi");h.textContent="";h.appendChild(document.createTextNode("Hi "+((p&&p.name)||"Owner").split(" ")[0]+","));h.appendChild(el("b",null,(p&&p.gym)||"Welcome!"))}
   function note(t,ok){var e=$("lErr");e.style.color=ok?"#8dffa9":"#ff9a9a";e.textContent=t||""}
   function busy(b){$("lGo").disabled=b;$("gBtn").disabled=b}
@@ -443,6 +450,8 @@ button[disabled]{opacity:.55;cursor:default}
   function eye(bid,iid){var b=$(bid),i=$(iid);b.onclick=function(){var show=i.type==="password";i.type=show?"text":"password";b.classList.toggle("on",show);b.setAttribute("aria-label",show?"Hide password":"Show password")}}
   function resetEyes(){[["eyeA","lPw"],["eyeB","lPw2"]].forEach(function(x){$(x[1]).type="password";$(x[0]).classList.remove("on");$(x[0]).setAttribute("aria-label","Show password")})}
   eye("eyeA","lPw");eye("eyeB","lPw2");
+  $("bRetry").onclick=function(){if(user)enter(user)};
+  $("bOut").onclick=function(){if(auth)auth.signOut()};
   function openSetup(edit){
     editing=edit;var p=profile()||{};
     $("oName").value=p.name||(user.displayName||"");$("oGym").value=p.gym||"";$("oPhone").value=p.phone||"";$("oCity").value=p.city||"";$("oTerms").checked=!!p.terms;
@@ -457,24 +466,65 @@ button[disabled]{opacity:.55;cursor:default}
     if(!n||!g){$("sErr").textContent="Please enter your name and gym name.";return}
     if(!$("oTerms").checked){$("sErr").textContent="Please accept the Terms & Conditions to continue.";return}
     var p={name:n,gym:g,phone:$("oPhone").value.trim(),city:$("oCity").value.trim(),terms:true};
-    try{localStorage.setItem("gym_owner_profile_"+user.uid,JSON.stringify(p))}catch(er){$("sErr").textContent="Could not save in this browser.";return}
+    prof=p;uref().set({profile:p},{merge:true}).catch(fail);
     $("sErr").textContent="";applyProfile(p);
     if(editing)leave();else showPage("home");
   };
   $("sCancel").onclick=function(){leave()};
   $("oProf").onclick=function(){closeSheet();swap("setup");openSetup(true)};
   $("oOut").onclick=function(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
+  function startSync(){
+    if(unsub){unsub();unsub=null}
+    unsub=mref().onSnapshot(function(qs){
+      members=qs.docs.map(function(d){return d.data()});
+      render();
+      if(openId){if(byId(openId))openDetail(openId);else{$("detail").classList.remove("open");openId=null}}
+    },function(er){console.error(er)});
+  }
+  /* one-time upload of anything an earlier version saved on this device */
+  function migrateLocal(u){
+    var LM="gym_members_v1_"+u.uid,LP="gym_owner_profile_"+u.uid,LH="gym_owner_photo_"+u.uid,LS="gym_owner_photo_src_"+u.uid;
+    var lm=null,lp=null,lh="",ls="";
+    try{lm=JSON.parse(localStorage.getItem(LM)||"null");lp=JSON.parse(localStorage.getItem(LP)||"null");lh=localStorage.getItem(LH)||"";ls=localStorage.getItem(LS)||""}catch(e){}
+    var hasM=!!(lm&&lm.length);
+    if(!hasM&&!lp&&!lh)return;
+    var top={};
+    if(lp&&!prof){prof=lp;top.profile=lp}
+    if(lh&&!ownerPhoto){ownerPhoto=lh;top.photo=lh;if(ls){ownerPhotoSrc=ls;top.photoSrc=ls}}
+    var ops=[];
+    if(Object.keys(top).length)ops.push(function(bt){bt.set(uref(),top,{merge:true})});
+    if(hasM)lm.forEach(function(m){if(m&&m.id)ops.push(function(bt){bt.set(mref().doc(m.id),m)})});
+    var chunks=[];for(var i=0;i<ops.length;i+=400)chunks.push(ops.slice(i,i+400));
+    Promise.all(chunks.map(function(c){var bt=db.batch();c.forEach(function(f){f(bt)});return bt.commit()}))
+      .then(function(){try{[LM,LP,LH,LS].forEach(function(k){localStorage.removeItem(k)})}catch(e){}})
+      .catch(function(er){console.error(er)});
+  }
   function enter(u){
-    user=u;KEY="gym_members_v1_"+u.uid;PK="gym_owner_photo_"+u.uid;PK2="gym_owner_photo_src_"+u.uid;
+    user=u;members=[];prof=null;ownerPhoto="";ownerPhotoSrc="";
+    var LM="gym_members_v1_"+u.uid,LH="gym_owner_photo_"+u.uid,LS="gym_owner_photo_src_"+u.uid;
     try{if(!localStorage.getItem(LEG)){localStorage.setItem(LEG,u.uid);
       var a=localStorage.getItem("gym_members_v1"),b=localStorage.getItem("gym_owner_photo"),c=localStorage.getItem("gym_owner_photo_src");
-      if(a&&!localStorage.getItem(KEY))localStorage.setItem(KEY,a);if(b)localStorage.setItem(PK,b);if(c)localStorage.setItem(PK2,c)}}catch(e){}
-    st=[];filter="all";$("q").value="";load();renderChips();render();paint();
-    var p=profile();
-    if(p){applyProfile(p);showPage("home")}else openSetup(false);
+      if(a&&!localStorage.getItem(LM))localStorage.setItem(LM,a);if(b)localStorage.setItem(LH,b);if(c)localStorage.setItem(LS,c)}}catch(e){}
+    st=[];filter="all";$("q").value="";renderChips();render();paint();
+    $("bMsg").textContent="Loading your data…";$("bRetry").style.display="none";$("bOut").style.display="none";showPage("boot");
+    uref().get().then(function(d){
+      if(user!==u)return;
+      var data=d.exists?d.data():{};
+      prof=data.profile||null;ownerPhoto=data.photo||"";ownerPhotoSrc=data.photoSrc||"";
+      migrateLocal(u);
+      startSync();
+      paint();
+      if(prof){applyProfile(prof);showPage("home")}else openSetup(false);
+    }).catch(function(er){
+      if(user!==u)return;
+      console.error(er);
+      var code=er&&er.code?er.code:"error";
+      $("bMsg").textContent=code==="permission-denied"?"The cloud database refused access ("+code+"). The Firestore rules need to be published in Firebase.":"Couldn't load your data ("+code+"). Check your internet connection and try again.";
+      $("bRetry").style.display="";$("bOut").style.display="";
+    });
   }
   function leaveSession(){
-    user=null;st=[];editing=false;closeSheet();$("detail").classList.remove("open");openId=null;members=[];render();
+    if(unsub){unsub();unsub=null}user=null;prof=null;ownerPhoto="";ownerPhotoSrc="";paint();st=[];editing=false;closeSheet();$("detail").classList.remove("open");openId=null;members=[];render();
     $("lPw").value="";$("lPw2").value="";setMode("in");showPage("login");
   }
   function initAuth(){
@@ -483,6 +533,9 @@ button[disabled]{opacity:.55;cursor:default}
     }
     try{
       firebase.initializeApp(FIREBASE_CONFIG);auth=firebase.auth();
+      db=firebase.firestore();
+      try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+      try{db.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
       if(!NATIVE)auth.getRedirectResult().catch(function(er){note(msg(er))});
       auth.onAuthStateChanged(function(u){if(u)enter(u);else leaveSession()});
     }catch(e){showPage("login");busy(true);note("Could not start Firebase. Check your config.")}
