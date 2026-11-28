@@ -220,7 +220,7 @@ button[disabled]{opacity:.55;cursor:default}
       <div><span>Total income</span><b id="incV">₹ ••••••</b></div>
       <button class="eyeb" id="incEye" type="button" aria-label="Show income"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button>
     </div>
-    <div class="glass subc" id="subCard" style="display:none"><div><b id="subT"></b><span id="subS"></span></div><button type="button" id="subBtn">Subscribe</button></div>
+    <div class="glass subc" id="subCard" style="display:none;cursor:pointer"><div><b id="subT"></b><span id="subS"></span></div><button type="button" id="subBtn">Subscribe</button></div>
     <div class="sec">Overview</div>
     <div class="stg">
       <div class="glass sc wide"><b id="dTot">0</b><span>Total members</span></div>
@@ -337,9 +337,10 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="brand"><i class="logo">G</i>Gym Data</div>
     <h1 id="pwH">Your free trial has ended</h1>
     <p class="lead" id="pwLead"></p>
+    <div class="glass dc" id="pwInfo" style="padding:4px 14px;margin-bottom:12px"><div class="rows" id="pwRows" style="margin:0"></div></div>
     <div class="glass upibox" id="pwBox"><div><span style="font-size:11px;color:var(--muted);display:block">UPI ID</span><b id="pwUpi"></b></div><button type="button" id="pwCopy">Copy</button></div>
     <div class="slide" id="pwSlide" data-label="Slide to pay ₹29 with UPI"></div>
-    <button class="ghost" id="pwTg" type="button">✈️&nbsp; Send payment screenshot on Telegram</button>
+    <button class="ghost" id="pwWa" type="button">💬&nbsp; Send payment screenshot on WhatsApp</button>
     <p class="rdhint" id="pwNote">After you pay, send the screenshot. Your account is switched on once we confirm it, and this screen closes by itself.</p>
     <button class="ghost" id="pwClose" type="button" style="display:none">Close</button>
     <div id="pwLockBtns"><button class="linkbtn" id="pwOut" type="button">Sign out</button><button class="linkbtn" id="pwDel" type="button" style="color:#ff9a9a">Delete my account</button></div>
@@ -354,6 +355,19 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="pill" id="ckGo" type="button" style="margin-top:18px">Check again<i>↻</i></button>
   </div>
 
+  <div class="page" id="about">
+    <div class="brand"><i class="logo">G</i>About</div>
+    <div class="ad-top"><button class="ghost" id="abBack" type="button" style="margin:0">← Back</button></div>
+    <h1>Gym Data</h1>
+    <p class="lead">Version 1.0</p>
+    <div class="glass dc" style="text-align:left"><p class="warn" style="margin:0">Gym Data helps gym owners keep track of members, plans, renewals and fees in one simple app. Your data is stored securely in your own account.</p></div>
+    <div class="sec">Contact us</div>
+    <p class="rdhint" style="margin:0 2px 8px">Questions, payments or problems? We’re happy to help.</p>
+    <button class="callbtn" id="abWa" type="button" style="font:inherit;font-weight:600;font-size:14px">💬&nbsp; Chat on WhatsApp</button>
+    <button class="ghost" id="abMail" type="button">✉️&nbsp; Email us</button>
+    <p class="legalnote"><a href="legal.html#terms" data-legal="Terms &amp; Conditions">Terms &amp; Conditions</a> · <a href="legal.html#privacy" data-legal="Privacy Policy">Privacy Policy</a></p>
+  </div>
+
   <div class="page" id="admin">
     <div class="brand"><i class="logo">G</i>Customers</div>
     <div class="ad-top"><button class="ghost" id="adBack" type="button" style="margin:0">← Back</button><button class="ghost" id="adRef" type="button" style="margin:0">↻ Refresh</button></div>
@@ -365,6 +379,15 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="list" id="adList" style="margin-top:12px"></div>
   </div>
 
+  <div class="veil" id="lkVeil" style="z-index:62"></div>
+  <div class="sheet" id="lkSheet" style="z-index:63;text-align:center">
+    <div class="grab"></div>
+    <div style="font-size:42px;margin-top:4px">🔒</div>
+    <h2>Subscription feature</h2>
+    <p class="warn" style="margin:8px 0 4px">Downloading the member sheet (PDF &amp; Excel) is available in <b>subscription only</b>. Subscribe to unlock it.</p>
+    <button class="opt can" id="lkSee" type="button">See subscription</button>
+    <button class="opt" id="lkNo" type="button" style="text-align:center">Not now</button>
+  </div>
   <div class="veil" id="adVeil" style="z-index:60"></div>
   <div class="sheet" id="adSheet" style="z-index:61">
     <div class="grab"></div>
@@ -377,9 +400,9 @@ button[disabled]{opacity:.55;cursor:default}
     <div class="ad-sel" style="margin-top:0"><input class="f" id="amDate" type="date" style="flex:1"><button class="mini go" id="amSet" type="button">Set</button></div>
     <div class="ad-sel" style="margin-top:12px;flex-wrap:wrap">
       <button class="mini red" id="amRev" type="button">Remove paid time</button>
-      <button class="mini" id="amTrial" type="button">Restart 1-day trial</button>
+      <button class="mini" id="amTrial" type="button">Restart trial</button>
       <button class="mini red" id="amBlock" type="button">Block access</button>
-      <button class="mini" id="amTg" type="button">Telegram</button>
+      <button class="mini" id="amWa" type="button">WhatsApp</button>
     </div>
     <label>History</label>
     <div id="amHist" style="font-size:12px;color:var(--muted);max-height:150px;overflow-y:auto"></div>
@@ -403,6 +426,7 @@ button[disabled]{opacity:.55;cursor:default}
     <button class="opt" id="oOut">↪️&nbsp; Sign out</button>
     <button class="opt" id="oRem">🗑️&nbsp; Remove photo</button>
     <button class="opt" id="oAdmin" style="display:none">🛠️&nbsp; Admin: customers</button>
+    <button class="opt" id="oAbout">ℹ️&nbsp; About &amp; contact us</button>
     <button class="opt" id="oPriv">🔒&nbsp; Privacy Policy &amp; Terms</button>
     <button class="opt danger" id="oDel">⚠️&nbsp; Delete my account</button>
     <button class="opt can" id="oCan">Cancel</button>
@@ -432,7 +456,8 @@ button[disabled]{opacity:.55;cursor:default}
     <div><label>Plan *</label><select class="f" id="plan"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option><option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option><option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option></select></div></div>
     <label>Fee paid (₹)</label><input class="f" id="fee" type="number" min="0">
     <label>Notes</label><textarea class="f" id="notes" rows="2"></textarea>
-    <div class="btns"><button id="cancel">Cancel</button><button class="go" id="save">Save</button></div>
+    <div class="slide small" id="saveSlide" data-label="Slide to save"></div>
+    <div class="btns" style="margin-top:8px"><button id="cancel">Cancel</button></div>
     <button class="dl" id="del">Delete member</button>
   </div>
 </div>
@@ -631,20 +656,20 @@ button[disabled]{opacity:.55;cursor:default}
     $("sT").textContent=m?"Edit member":"Add new member";
     $("name").value=m?m.name:"";$("phone").value=m&&m.phone||"";$("age").value=m&&m.age||"";
     $("start").value=m?m.start:fmt(TNOW());$("plan").value=m?m.plan:"1";$("fee").value=m&&m.fee||"";$("notes").value=m&&m.notes||"";
-    $("del").style.display=m?"":"none";
+    $("del").style.display=m?"":"none";saveS.reset();saveS.setLabel(m?"Slide to save changes":"Slide to save member");
     $("veil").classList.add("open");$("sheet").classList.add("open");push("form");
   }
   function closeSheet(){$("veil").classList.remove("open");$("sheet").classList.remove("open");$("pmenu").classList.remove("open");$("dlSheet").classList.remove("open")}
   $("add").onclick=function(){openSheet()};
   $("cancel").onclick=dismiss;$("veil").onclick=dismiss;
-  $("save").onclick=function(){
+  var saveS=makeSlide("saveSlide",function(){
     var name=$("name").value.trim(),start=$("start").value;
-    if(!name||!start){alert("Please enter name and start date.");return}
+    if(!name||!start){alert("Please enter name and start date.");saveS.reset();return}
     var rec={name:name,phone:$("phone").value.trim(),age:$("age").value,start:start,plan:$("plan").value,fee:$("fee").value,notes:$("notes").value.trim()};
     var tgt;
     if(editId){tgt=byId(editId);Object.assign(tgt,rec)}else{rec.id="m"+Date.now();rec.joined=start;members.push(rec);tgt=rec}
     saveMember(tgt);closeSheet();render();if(editId&&openId)openDetail(openId);leave();
-  };
+  });
   $("del").onclick=function(){
     if(!confirm("Delete this member permanently?"))return;
     var delId=editId;members=members.filter(function(x){return x.id!==delId});delMember(delId);closeSheet();
@@ -753,7 +778,13 @@ button[disabled]{opacity:.55;cursor:default}
   var toastT=null;
   function toast(t){var e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove("on")},2600)}
   /* ---- download chooser ---- */
+  function canDownload(){return isAdminUser()||infoOf(sub).state==="paid"}
+  function lkOpen(){$("lkVeil").classList.add("open");$("lkSheet").classList.add("open")}
+  function lkClose(){$("lkVeil").classList.remove("open");$("lkSheet").classList.remove("open")}
+  $("lkNo").onclick=lkClose;$("lkVeil").onclick=lkClose;
+  $("lkSee").onclick=function(){lkClose();showPay("renew")};
   $("dlBtn").onclick=function(){
+    if(!canDownload()){lkOpen();return}
     if(!members.length){toast("No members to download yet.");return}
     $("veil").classList.add("open");$("dlSheet").classList.add("open");push("dl");
   };
@@ -899,6 +930,7 @@ button[disabled]{opacity:.55;cursor:default}
     return Promise.resolve("saved");
   }
   function exportFile(kind){
+    if(!canDownload()){lkOpen();return}
     var rows=sheetRows(),d=TNOW(),stamp=d.getFullYear()+"-"+z2(d.getMonth()+1)+"-"+z2(d.getDate());
     toast("Preparing "+(kind==="pdf"?"PDF":"Excel")+"…");
     setTimeout(function(){
@@ -1037,6 +1069,8 @@ button[disabled]{opacity:.55;cursor:default}
     if(cl("legal","show")){$("legalX").click();return}
     if(cl("crop","open")){$("cCancel").click();return}
     if(cl("delacct","show")){if(delBusy)return;if($("dDone").style.display!=="none")return;$("dCancel").click();return}
+    if(cl("lkSheet","open")){lkClose();return}
+    if(cl("about","show")){$("abBack").click();return}
     if(cl("adSheet","open")){adClose();return}
     if(cl("admin","show")){$("adBack").click();return}
     if(cl("paywall","show")){if(payMode==="lock"||payMode==="blocked"){try{Capacitor.Plugins.App.exitApp()}catch(x){}}else $("pwClose").click();return}
@@ -1142,11 +1176,11 @@ button[disabled]{opacity:.55;cursor:default}
   $("oProf").onclick=function(){closeSheet();swap("setup");openSetup(true)};
   $("oOut").onclick=function(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
   /* ===== Subscription: free trial + manual UPI payments ===== */
-  var ADMIN_EMAIL="rishabhmanik18@gmail.com",PRICE=29,TRIAL_DAYS=1,PAY_UPI="devraj2000@fam",PAY_TG="9991277725"/* Telegram: a @username (e.g. "myname") or the phone number */;
+  var ADMIN_EMAIL="rishabhmanik18@gmail.com",PRICE=29,TRIAL_DAYS=7,PAY_UPI="devraj2000@fam",PAY_WA="9991277725",CONTACT_EMAIL="rishabhmanik18@gmail.com";
   var sub=null,subUnsub=null,payMode="",blkE=false,blkUnsub=null;
   function isAdminUser(){return !!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL&&user.emailVerified)}
   function nowMs(){return tnow()}
-  function tgLink(v){v=String(v||"").trim();if(!v)return"https://t.me/";if(/^@?[A-Za-z][\w]{4,31}$/.test(v))return"https://t.me/"+v.replace(/^@/,"");var d=v.replace(/\D/g,"");if(d.length===10)d="91"+d;return"https://t.me/+"+d}
+  function waLink(v,text){var d=String(v||"").replace(/\D/g,"");if(d.length===10)d="91"+d;return"https://wa.me/"+d+(text?"?text="+encodeURIComponent(text):"")}
   function leftTxt(ms){return ms>=864e5?Math.ceil(ms/864e5)+(Math.ceil(ms/864e5)===1?" day":" days")+" left":Math.max(1,Math.ceil(ms/36e5))+(Math.ceil(ms/36e5)<=1?" hour":" hours")+" left"}
   function infoOf(x){
     if(!x||!x.createdAt||!x.createdAt.toMillis)return{state:"load"};
@@ -1184,18 +1218,24 @@ button[disabled]{opacity:.55;cursor:default}
   function stopSub(){if(subUnsub){subUnsub();subUnsub=null}if(blkUnsub){blkUnsub();blkUnsub=null}blkE=false;sub=null;payMode="";$("paywall").classList.remove("show");$("subCard").style.display="none";$("prem").classList.remove("on");$("avatar").classList.remove("gold")}
   function showPay(mode,i){
     payMode=mode;
-    var bl=mode==="blocked";["pwBox","pwSlide","pwNote"].forEach(function(id){$(id).style.display=bl?"none":""});
+    var bl=mode==="blocked";["pwBox","pwSlide","pwNote","pwInfo"].forEach(function(id){$(id).style.display=bl?"none":""});
     if(bl){
       $("pwH").textContent="Account suspended";
-      $("pwLead").textContent="Your account has been suspended by the admin. Message us on Telegram to get it switched back on.";
-      $("pwClose").style.display="none";$("pwLockBtns").style.display="";$("pwTg").textContent="✈️  Contact us on Telegram";
+      $("pwLead").textContent="Your account has been suspended by the admin. Message us on WhatsApp to get it switched back on.";
+      $("pwClose").style.display="none";$("pwLockBtns").style.display="";$("pwWa").textContent="💬  Contact us on WhatsApp";
       $("paywall").classList.add("show");return;
     }
-    $("pwTg").textContent="✈️  Send payment screenshot on Telegram";
-    $("pwH").textContent=mode==="lock"?(i&&i.paidBefore?"Your subscription has ended":"Your free trial has ended"):"Subscribe to Gym Data";
+    $("pwWa").textContent="💬  Send payment screenshot on WhatsApp";
+    var inf=infoOf(sub),pr=$("pwRows");pr.textContent="";
+    function prow(a,b){var r=el("div","r");r.appendChild(el("span",null,a));r.appendChild(el("b",null,b));pr.appendChild(r)}
+    prow("Plan","Gym Data Premium · ₹"+PRICE+"/month");
+    prow("Your status",inf.state==="paid"?"Subscribed":inf.state==="trial"?"Free trial ("+TRIAL_DAYS+" days)":"Not active");
+    if(inf.state==="paid"||inf.state==="trial")prow(inf.state==="paid"?"Valid until":"Trial ends",fd(new Date(inf.end-1))+" · "+leftTxt(inf.ms));
+    prow("Includes","Download member sheet (PDF & Excel)");
+    $("pwH").textContent=mode==="lock"?(i&&i.paidBefore?"Your subscription has ended":"Your free trial has ended"):(infoOf(sub).state==="paid"?"Your subscription":"Subscribe to Gym Data");
     $("pwLead").textContent=mode==="lock"
       ?"To keep using Gym Data, pay ₹"+PRICE+" per month by UPI. Your members and data are safe and will be here as soon as you renew."
-      :"Gym Data costs ₹"+PRICE+" per month. Pay by UPI and send us the screenshot to add a month to your account.";
+      :(infoOf(sub).state==="paid"?"You can renew early — each payment adds one more month on top of your current time. Pay by UPI and send us the screenshot.":"Free trial gives you everything except downloading the member sheet. Subscribe for ₹"+PRICE+" per month: pay by UPI and send us the screenshot.");
     $("pwUpi").textContent=PAY_UPI;pwS.setLabel("Slide to pay ₹"+PRICE+" with UPI");pwS.reset();
     $("pwClose").style.display=mode==="lock"?"none":"";$("pwLockBtns").style.display=mode==="lock"?"":"none";
     $("paywall").classList.add("show");
@@ -1213,10 +1253,11 @@ button[disabled]{opacity:.55;cursor:default}
     c.style.display="";c.classList.toggle("warn",warn);
     $("subT").textContent=i.state==="trial"?"Free trial":"Subscription active";
     $("subS").textContent=(i.state==="trial"?"Ends ":"Valid until ")+fd(new Date(i.end-1))+" · "+leftTxt(i.ms);
-    $("subBtn").textContent=i.state==="trial"?"Subscribe":"Renew";
-    $("subBtn").style.display=(i.state==="trial"||warn)?"":"none";
+    $("subBtn").textContent=i.state==="trial"?"Subscribe":warn?"Renew":"Details";
+    $("subBtn").style.display="";
   }
-  $("subBtn").onclick=function(){showPay("renew")};
+  $("subBtn").onclick=function(e){e.stopPropagation();showPay("renew")};
+  $("subCard").onclick=function(){showPay("renew")};
   $("pwClose").onclick=function(){payMode="";$("paywall").classList.remove("show")};
   $("pwCopy").onclick=function(){
     var t=PAY_UPI;
@@ -1226,10 +1267,10 @@ button[disabled]{opacity:.55;cursor:default}
     setTimeout(function(){pwS.reset()},1800);
     location.href="upi://pay?pa="+encodeURIComponent(PAY_UPI)+"&pn="+encodeURIComponent("Gym Data")+"&am="+PRICE+"&cu=INR&tn="+encodeURIComponent("Gym Data subscription");
   });
-  $("pwTg").onclick=function(){
-    var t="Hi, I have paid ₹"+PRICE+" for Gym Data.\nAccount: "+((user&&user.email)||"")+"\nGym: "+((prof&&prof.gym)||"");
-    try{navigator.clipboard.writeText(t).then(function(){toast("Message copied — paste it in Telegram")},function(){})}catch(e){}
-    window.open(tgLink(PAY_TG),"_blank");
+  $("pwWa").onclick=function(){
+    var bl=payMode==="blocked";
+    var t=bl?"Hi, my Gym Data account is suspended. Please help.\nAccount: "+((user&&user.email)||""):"Hi, I have paid ₹"+PRICE+" for Gym Data.\nAccount: "+((user&&user.email)||"")+"\nGym: "+((prof&&prof.gym)||"");
+    window.open(waLink(PAY_WA,t),"_blank");
   };
   $("pwOut").onclick=function(){$("paywall").classList.remove("show");payMode="";if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
   $("pwDel").onclick=function(){push("delete");openDelete()};
@@ -1259,7 +1300,7 @@ button[disabled]{opacity:.55;cursor:default}
       c.appendChild(el("p",null,"Joined "+(r.createdAt?fd(new Date(r.createdAt)):"—")));
       var x=el("div","stx",(r.blocked?"BLOCKED · ":"")+st.t);x.style.color=r.blocked?"#ff6b6b":st.c;c.appendChild(x);
       var a=el("div","acts"),m=el("button","mini go","Manage");m.type="button";m.onclick=function(){adOpen(r)};a.appendChild(m);
-      if(r.phone){var w=el("button","mini","Telegram");w.type="button";w.onclick=function(){window.open(tgLink(r.phone),"_blank")};a.appendChild(w)}
+      if(r.phone){var w=el("button","mini","WhatsApp");w.type="button";w.onclick=function(){window.open(waLink(r.phone),"_blank")};a.appendChild(w)}
       c.appendChild(a);L.appendChild(c);
     });
   }
@@ -1279,7 +1320,7 @@ button[disabled]{opacity:.55;cursor:default}
     $("amS").textContent=[r.name,r.phone,r.email].filter(Boolean).join(" · ");
     var s2=$("amSt");s2.textContent=(r.blocked?"BLOCKED · ":"")+st.t;s2.style.color=r.blocked?"#ff6b6b":st.c;
     $("amBlock").textContent=r.blocked?"Unblock access":"Block access";
-    $("amRev").style.display=st.k==="paid"?"":"none";$("amTg").style.display=r.phone?"":"none";
+    $("amRev").style.display=st.k==="paid"?"":"none";$("amWa").style.display=r.phone?"":"none";
   }
   function adOpen(r){if(!isAdminUser())return;adCur=r;adFill();$("amDate").value="";$("amMonths").value="1";$("adVeil").classList.add("open");$("adSheet").classList.add("open");adHist(r)}
   function adClose(){adCur=null;$("adVeil").classList.remove("open");$("adSheet").classList.remove("open")}
@@ -1320,7 +1361,7 @@ button[disabled]{opacity:.55;cursor:default}
     adWrite(r,{blocked:b},{blocked:b},b?"Blocked access":"Unblocked access",b?"Blocked":"Unblocked");
     if(r.email){var br=db.collection("blocks").doc(String(r.email).toLowerCase());(b?br.set({blocked:true}):br.delete()).catch(function(er){console.error(er)})}
   };
-  $("amTg").onclick=function(){if(adCur&&adCur.phone)window.open(tgLink(adCur.phone),"_blank")};
+  $("amWa").onclick=function(){if(adCur&&adCur.phone)window.open(waLink(adCur.phone),"_blank")};
   $("amClose").onclick=adClose;$("adVeil").onclick=adClose;
   function adLoad(){
     if(!isAdminUser())return;
@@ -1334,6 +1375,11 @@ button[disabled]{opacity:.55;cursor:default}
   $("oAdmin").onclick=function(){if(!isAdminUser())return;closeSheet();leave();$("admin").classList.add("show");adChips();adLoad()};
   $("adBack").onclick=function(){adClose();$("admin").classList.remove("show")};
   $("adRef").onclick=adLoad;$("adQ").oninput=adRender;
+  /* ---- about & contact ---- */
+  $("oAbout").onclick=function(){closeSheet();leave();$("about").classList.add("show")};
+  $("abBack").onclick=function(){$("about").classList.remove("show")};
+  $("abWa").onclick=function(){window.open(waLink(PAY_WA,"Hi, I need help with Gym Data.\nAccount: "+((user&&user.email)||"")),"_blank")};
+  $("abMail").onclick=function(){location.href="mailto:"+CONTACT_EMAIL+"?subject="+encodeURIComponent("Gym Data support")+"&body="+encodeURIComponent("Account: "+((user&&user.email)||"")+"\n\n")};
   function startSync(){
     if(unsub){unsub();unsub=null}
     unsub=mref().onSnapshot(function(qs){
@@ -1386,7 +1432,7 @@ button[disabled]{opacity:.55;cursor:default}
     });
   }
   function leaveSession(){
-    stopSub();adClose();$("admin").classList.remove("show");adRows=[];
+    stopSub();adClose();lkClose();$("about").classList.remove("show");$("admin").classList.remove("show");adRows=[];
     if(unsub){unsub();unsub=null}user=null;prof=null;ownerPhoto="";ownerPhotoSrc="";paint();st=[];editing=false;closeSheet();$("detail").classList.remove("open");openId=null;members=[];setTab("dash");render();
     $("lPw").value="";$("lPw2").value="";setMode("in");showPage("login");
   }
