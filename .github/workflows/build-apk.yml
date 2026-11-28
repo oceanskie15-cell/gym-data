@@ -25,6 +25,14 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      # Native "save to Downloads" plugin (downloads without the share sheet)
+      - name: Add Downloader plugin
+        run: |
+          DIR=android/app/src/main/java/com/gymdata/app
+          ls $DIR
+          cp android-plugin/DownloaderPlugin.java $DIR/DownloaderPlugin.java
+          cp android-plugin/MainActivity.java $DIR/MainActivity.java
+
       # Stops Android from backing up / restoring the app's login and data to other phones
       - name: Disable Android backup
         run: |
