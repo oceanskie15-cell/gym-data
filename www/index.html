@@ -332,7 +332,7 @@ button[disabled]{opacity:.55;cursor:default}
     <label>Full name *</label><input class="f" id="name">
     <div class="two"><div><label>Phone</label><input class="f" id="phone" type="tel"></div><div><label>Age</label><input class="f" id="age" type="number" min="1"></div></div>
     <div class="two"><div><label>Start date *</label><input class="f" id="start" type="date"></div>
-    <div><label>Plan *</label><select class="f" id="plan"><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option><option value="12">12 months</option></select></div></div>
+    <div><label>Plan *</label><select class="f" id="plan"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option><option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option><option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option></select></div></div>
     <label>Fee paid (₹)</label><input class="f" id="fee" type="number" min="0">
     <label>Notes</label><textarea class="f" id="notes" rows="2"></textarea>
     <div class="btns"><button id="cancel">Cancel</button><button class="go" id="save">Save</button></div>
@@ -687,15 +687,23 @@ button[disabled]{opacity:.55;cursor:default}
   function toB64(u){var s="",k;for(k=0;k<u.length;k+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(k,k+0x8000));return btoa(s)}
   function saveFile(name,mime,bytes){
     var P=window.Capacitor&&Capacitor.Plugins||{};
-    if(NATIVE&&P.Filesystem&&P.Share){
-      return P.Filesystem.writeFile({path:name,data:toB64(bytes),directory:"CACHE"}).then(function(r){
-        return P.Share.share({title:name,files:[r.uri],dialogTitle:"Save or share"});
+    if(NATIVE&&P.Filesystem){
+      var FS=P.Filesystem,b64=toB64(bytes);
+      return Promise.resolve().then(function(){
+        return FS.checkPermissions().then(function(r){if(r&&r.publicStorage&&r.publicStorage!=="granted")return FS.requestPermissions()}).catch(function(){});
+      }).then(function(){
+        return FS.writeFile({path:"GymData/"+name,data:b64,directory:"DOCUMENTS",recursive:true});
+      }).then(function(){return"saved"}).catch(function(er){
+        if(!P.Share)throw er;
+        return FS.writeFile({path:name,data:b64,directory:"CACHE"}).then(function(r){
+          return P.Share.share({title:name,files:[r.uri],dialogTitle:"Save or share"});
+        }).then(function(){return"shared"});
       });
     }
     var url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=document.createElement("a");
     a.href=url;a.download=name;document.body.appendChild(a);a.click();
     setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(url)},1500);
-    return Promise.resolve();
+    return Promise.resolve("saved");
   }
   function exportFile(kind){
     var rows=sheetRows(),d=new Date(),stamp=d.getFullYear()+"-"+z2(d.getMonth()+1)+"-"+z2(d.getDate());
@@ -705,7 +713,7 @@ button[disabled]{opacity:.55;cursor:default}
         var bytes,name="GymData-Members-"+stamp+"."+kind,mime;
         if(kind==="pdf"){var r=drawPdfPages(rows);bytes=buildPdf(r.jpgs,r.W,r.H);mime="application/pdf"}
         else{bytes=buildXlsx(rows);mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}
-        saveFile(name,mime,bytes).then(function(){toast(NATIVE?"Choose where to save it.":"Downloaded.")}).catch(function(er){
+        saveFile(name,mime,bytes).then(function(r){toast(r==="shared"?"Choose where to save it.":NATIVE?"Saved in Documents › GymData":"Downloaded.")}).catch(function(er){
           if(er&&/cancel|dismiss/i.test(String(er.message||er)))return;
           console.error(er);toast("Could not save the file.")});
       }catch(er){console.error(er);toast("Could not create the file.")}
