@@ -25,6 +25,12 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      # Stops Android from backing up / restoring the app's login and data to other phones
+      - name: Disable Android backup
+        run: |
+          sed -i 's/android:allowBackup="true"/android:allowBackup="false"/' android/app/src/main/AndroidManifest.xml
+          grep -n "allowBackup" android/app/src/main/AndroidManifest.xml
+
       - name: Add google-services.json
         run: cp google-services.json android/app/google-services.json
 
