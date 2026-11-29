@@ -33,6 +33,14 @@ jobs:
           cp android-plugin/DownloaderPlugin.java $DIR/DownloaderPlugin.java
           cp android-plugin/MainActivity.java $DIR/MainActivity.java
 
+      # Use the Gym Data logo as the app icon (replaces the default Capacitor icon)
+      - name: Add Gym Data app icon
+        run: |
+          RES=android/app/src/main/res
+          rm -f $RES/mipmap-*/ic_launcher*.png $RES/mipmap-*/ic_launcher*.webp
+          cp -r android-res/* $RES/
+          ls $RES/mipmap-xxxhdpi
+
       # Stops Android from backing up / restoring the app's login and data to other phones
       - name: Disable Android backup
         run: |
