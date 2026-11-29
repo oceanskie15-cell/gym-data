@@ -228,10 +228,9 @@ body{background:#1b2270}
 .phone{background:var(--bgimg)}
 .page,.detail{background:var(--bgimg)}
 .bgfx{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.bgfx b{position:absolute;border-radius:50%;filter:blur(38px);opacity:.5}
-.bgfx i{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0 6%,rgba(255,255,255,.1) 9%,rgba(160,190,255,.2) 62%,rgba(195,140,255,.5) 100%);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 0 10px rgba(255,255,255,.4),0 0 14px rgba(140,160,255,.35);opacity:.75;animation:bfl 9s ease-in-out infinite}
-@keyframes bfl{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
-.glass{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 10px 30px rgba(18,18,92,.3);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%)}
+.bgfx b{position:absolute;border-radius:50%;opacity:.55}
+.bgfx i{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0 6%,rgba(255,255,255,.1) 9%,rgba(160,190,255,.2) 62%,rgba(195,140,255,.5) 100%);border:1px solid rgba(255,255,255,.5);box-shadow:inset 0 0 10px rgba(255,255,255,.4),0 0 14px rgba(140,160,255,.35);opacity:.75}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 6px 16px rgba(18,18,92,.22)}
 .sheet{background:rgba(66,66,178,.84);box-shadow:0 -10px 40px rgba(15,15,80,.4)}
 .veil{background:rgba(14,14,64,.55)}
 .search,.f,.opt,.chip,.ghost,.mini,.circ,.eyeb{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.08));border-color:rgba(255,255,255,.32)}
@@ -249,14 +248,19 @@ body{background:#1b2270}
 .plan.on{border-color:rgba(255,255,255,.85);background:linear-gradient(135deg,rgba(184,107,255,.35),rgba(77,178,255,.22));box-shadow:0 0 0 1px rgba(255,255,255,.7) inset,0 8px 26px rgba(120,100,255,.4)}
 .plan.on .rad{border-color:#fff}.plan.on .rad:after{background:#fff}
 /* tab bar */
-.tabbar{grid-template-columns:repeat(4,1fr);left:12px;right:12px;bottom:12px;padding:7px 6px;gap:2px;border-radius:30px;background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.09));border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 12px 34px rgba(15,15,82,.45);backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+.tabbar{grid-template-columns:repeat(4,1fr);left:12px;right:12px;bottom:12px;padding:7px 6px;gap:2px;border-radius:30px;background:linear-gradient(135deg,rgba(120,110,230,.78),rgba(80,84,205,.78));border:1px solid rgba(255,255,255,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 8px 20px rgba(15,15,82,.35)}
 .tb{border-radius:22px;padding:8px 2px;color:rgba(255,255,255,.8);transition:background .25s,box-shadow .25s,transform .25s}
 .tb.on{background:var(--grad);color:#fff;box-shadow:0 0 20px rgba(140,115,255,.85),inset 0 1px 0 rgba(255,255,255,.55);transform:translateY(-3px)}
+.prem.trial{color:#fff;background:linear-gradient(120deg,#6fd0ff,#7b7cff 55%,#b86bff);box-shadow:0 0 0 1px rgba(255,255,255,.55),0 4px 14px rgba(110,120,255,.45);animation:none}
+.prof{gap:8px}
 /* sliding screens */
-.screen{touch-action:pan-y;transition:transform .34s cubic-bezier(.22,.8,.24,1)}
+.screen{touch-action:pan-y;transition:transform .3s cubic-bezier(.22,.8,.24,1);will-change:transform;backface-visibility:hidden;contain:layout style;-webkit-overflow-scrolling:touch}
 .screen.drag{transition:none}
 .xl,.chips{touch-action:pan-x pan-y}
-#mem,#shp,#prf{transform:translateX(100%);visibility:hidden}
+.phone{overflow:clip}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.sheet{background:rgba(70,68,184,.95)}
+#mem,#shp,#prf{transform:translate3d(100%,0,0);visibility:hidden}
 /* profile page */
 #prf{text-align:center}#prf .top{text-align:left}
 .pban{position:relative;padding:4px 0 0}
@@ -288,11 +292,11 @@ body{background:#1b2270}
 </head>
 <body>
 <div class="phone">
-  <div class="bgfx" aria-hidden="true"><b style="width:220px;height:220px;left:-60px;top:200px;background:#b27bff"></b><b style="width:240px;height:240px;right:-90px;top:420px;background:#5f8bff"></b><b style="width:200px;height:200px;left:40px;bottom:-60px;background:#c07dff"></b><i style="width:34px;height:34px;left:14px;top:96px"></i><i style="width:22px;height:22px;right:20px;top:168px;animation-delay:-3s"></i><i style="width:46px;height:46px;right:-8px;top:46px;animation-delay:-6s"></i><i style="width:26px;height:26px;left:6px;bottom:210px;animation-delay:-2s"></i><i style="width:38px;height:38px;right:10px;bottom:170px;animation-delay:-5s"></i></div>
+  <div class="bgfx" aria-hidden="true"><b style="width:220px;height:220px;left:-60px;top:200px;background:radial-gradient(closest-side,#b27bff,transparent)"></b><b style="width:240px;height:240px;right:-90px;top:420px;background:radial-gradient(closest-side,#5f8bff,transparent)"></b><b style="width:200px;height:200px;left:40px;bottom:-60px;background:radial-gradient(closest-side,#c07dff,transparent)"></b><i style="width:34px;height:34px;left:14px;top:96px"></i><i style="width:22px;height:22px;right:20px;top:168px;animation-delay:-3s"></i><i style="width:46px;height:46px;right:-8px;top:46px;animation-delay:-6s"></i><i style="width:26px;height:26px;left:6px;bottom:210px;animation-delay:-2s"></i><i style="width:38px;height:38px;right:10px;bottom:170px;animation-delay:-5s"></i></div>
   <div class="screen" id="dash">
     <div class="top">
       <div class="hi" id="hi">Hi Owner,<b>Welcome!</b></div>
-      <div class="prof"><div class="prem" id="prem" aria-label="Premium member"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.6 4.2L12 5l4.4 7.2L21 8l-2 11H5L3 8z"/><rect x="5" y="20" width="14" height="1.8" rx=".9"/></svg>PREMIUM</div><button class="circ" id="avatar" aria-label="Owner photo">👤</button></div>
+      <div class="prof"><div class="prem trial" id="trialB" aria-label="Free trial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="trialT">TRIAL</span></div><div class="prem" id="prem" aria-label="Premium member"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.6 4.2L12 5l4.4 7.2L21 8l-2 11H5L3 8z"/><rect x="5" y="20" width="14" height="1.8" rx=".9"/></svg>PREMIUM</div><button class="circ" id="avatar" aria-label="Owner photo">👤</button></div>
     </div>
     <div class="hero"></div>
     <div class="glass inc">
@@ -339,7 +343,7 @@ body{background:#1b2270}
     <div class="pban">
       <button class="pav" id="pAvatar" type="button" aria-label="Change photo"><i class="pcam">📷</i></button>
       <h2 id="pName">Owner</h2><p id="pGym"></p>
-      <div class="pprem"><div class="prem" id="pPrem"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.6 4.2L12 5l4.4 7.2L21 8l-2 11H5L3 8z"/><rect x="5" y="20" width="14" height="1.8" rx=".9"/></svg>PREMIUM</div></div>
+      <div class="pprem"><div class="prem trial" id="pTrial"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span id="pTrialT">TRIAL</span></div><div class="prem" id="pPrem"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 8l4.6 4.2L12 5l4.4 7.2L21 8l-2 11H5L3 8z"/><rect x="5" y="20" width="14" height="1.8" rx=".9"/></svg>PREMIUM</div></div>
       <button class="pedit" id="pEdit" type="button">✏️&nbsp; Edit Profile</button>
     </div>
     <div class="pst">
@@ -516,17 +520,19 @@ body{background:#1b2270}
   <div class="veil" id="veil"></div>
   <div class="sheet" id="pmenu">
     <div class="grab"></div>
-    <h2>Owner photo</h2>
+    <h2>Profile photo</h2>
     <button class="opt" id="oGal">🖼️&nbsp; Choose from gallery</button>
     <button class="opt" id="oCam">📷&nbsp; Take a photo</button>
     <button class="opt" id="oAdj" style="display:none">✂️&nbsp; Adjust current photo</button>
+    <button class="opt" id="oRem">🗑️&nbsp; Remove photo</button>
+    <div id="pmHidden" style="display:none">
     <button class="opt" id="oProf">✏️&nbsp; Edit my details</button>
     <button class="opt" id="oOut">↪️&nbsp; Sign out</button>
-    <button class="opt" id="oRem">🗑️&nbsp; Remove photo</button>
     <button class="opt" id="oAdmin" style="display:none">🛠️&nbsp; Admin: customers</button>
     <button class="opt" id="oAbout">ℹ️&nbsp; About &amp; contact us</button>
     <button class="opt" id="oPriv">🔒&nbsp; Privacy Policy &amp; Terms</button>
     <button class="opt danger" id="oDel">⚠️&nbsp; Delete my account</button>
+    </div>
     <button class="opt can" id="oCan">Cancel</button>
   </div>
   <div class="crop" id="crop">
@@ -758,12 +764,14 @@ body{background:#1b2270}
     $("veil").classList.add("open");$("sheet").classList.add("open");push("form");
   }
   function closeSheet(){$("veil").classList.remove("open");$("sheet").classList.remove("open");$("pmenu").classList.remove("open");$("dlSheet").classList.remove("open")}
-  $("add").onclick=function(){openSheet()};
+  function trialFull(){var i=infoOf(sub);return !isAdminUser()&&i.state==="trial"&&members.length>=TRIAL_MAX}
+  $("add").onclick=function(){if(trialFull()){showPay("limit");return}openSheet()};
   $("cancel").onclick=dismiss;$("veil").onclick=dismiss;
   var saveS=makeSlide("saveSlide",function(){
     var name=$("name").value.trim(),start=$("start").value;
     if(!name||!start){alert("Please enter name and start date.");saveS.reset();return}
     var rec={name:name,phone:$("phone").value.trim(),age:$("age").value,start:start,plan:$("plan").value,fee:$("fee").value,notes:$("notes").value.trim()};
+    if(!editId&&trialFull()){saveS.reset();closeSheet();leave();showPay("limit");return}
     var tgt;
     if(editId){tgt=byId(editId);Object.assign(tgt,rec)}else{rec.id="m"+Date.now();rec.joined=start;members.push(rec);tgt=rec}
     saveMember(tgt);closeSheet();render();if(editId&&openId)openDetail(openId);leave();
@@ -777,7 +785,8 @@ body{background:#1b2270}
   var PK="gym_owner_photo";
   function paint(){var u=ownerPhoto;var a=$("avatar");a.style.backgroundImage=u?"url('"+u+"')":"";a.textContent=u?"":"👤";$("oRem").style.display=u?"":"none"}
   function pick(file){if(!file)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,700/Math.max(im.width,im.height)),sc=document.createElement("canvas");sc.width=Math.round(im.width*m);sc.height=Math.round(im.height*m);sc.getContext("2d").drawImage(im,0,0,sc.width,sc.height);closeSheet();openCrop(sc)};im.onerror=function(){alert("Could not read that image.")};im.src=r.result};r.readAsDataURL(file)}
-  $("avatar").onclick=function(){paint();var has=ownerPhotoSrc;$("oAdj").style.display=has&&$("oRem").style.display!=="none"?"":"none";$("veil").classList.add("open");$("pmenu").classList.add("open");push("photo")};
+  function openPhotoMenu(){paint();var has=ownerPhotoSrc;$("oAdj").style.display=has&&$("oRem").style.display!=="none"?"":"none";$("veil").classList.add("open");$("pmenu").classList.add("open");push("photo")};
+  $("avatar").onclick=function(){setTab("prf")};
   $("oGal").onclick=function(){$("fGal").click()};
   $("oCam").onclick=function(){$("fCam").click()};
   $("fGal").onchange=function(){pick(this.files[0]);this.value=""};
@@ -827,64 +836,90 @@ body{background:#1b2270}
   function joinedOf(m){return parse(m.joined||m.start)}
   function feeOf(m){var n=parseFloat(m.fee);return isFinite(n)?n:0}
   function inr(n){return Number(n).toLocaleString("en-IN")}
-  var TABS=["dash","mem","shp","prf"],TBS=["tbH","tbM","tbS","tbP"],plT=0;
+  var TABS=["dash","mem","shp","prf"],TBS=["tbH","tbM","tbS","tbP"],plT=0,rdT=0,EL=TABS.map(function(id){return $(id)});
   function place(idx,anim){
-    TABS.forEach(function(id,i){var e=$(id);e.classList.remove("drag");e.style.visibility="visible";e.style.transform="translateX("+((i-idx)*100)+"%)"});
-    clearTimeout(plT);plT=setTimeout(function(){TABS.forEach(function(id,i){if(i!==idx)$(id).style.visibility="hidden"})},anim?380:0);
-    if(!anim)TABS.forEach(function(id,i){if(i!==idx)$(id).style.visibility="hidden"});
+    for(var i=0;i<4;i++){var e=EL[i];e.classList.remove("drag");e.style.visibility="visible";e.style.transform="translate3d("+((i-idx)*100)+"%,0,0)"}
+    clearTimeout(plT);
+    function hide(){for(var i=0;i<4;i++)if(i!==idx)EL[i].style.visibility="hidden"}
+    if(anim)plT=setTimeout(hide,340);else hide();
   }
   function setTab(t){
     var prev=tab;tab=t;var idx=TABS.indexOf(t);
-    TBS.forEach(function(b,i){$(b).classList.toggle("on",i===idx)});
-    if(t==="dash"){incShow=false;renderDash()}
-    if(t==="shp")renderSheet();
-    if(t==="prf")renderProfile();
+    for(var i=0;i<4;i++)$(TBS[i]).classList.toggle("on",i===idx);
     place(idx,prev!==t);
-    var sc=$(t);if(sc)sc.scrollTop=0;
+    var sc=$(t);if(sc&&prev!==t)sc.scrollTop=0;
+    /* heavy re-drawing happens after the slide so the animation never stutters */
+    clearTimeout(rdT);
+    rdT=setTimeout(function(){
+      if(tab==="dash"){incShow=false;renderDash()}
+      if(tab==="shp")renderSheet();
+      if(tab==="prf")renderProfile();
+    },prev===t?0:330);
   }
   TBS.forEach(function(b,i){$(b).onclick=function(){setTab(TABS[i])}});
   place(0,false);
+  (function(){var ph=document.querySelector(".phone");ph.addEventListener("scroll",function(){if(ph.scrollLeft)ph.scrollLeft=0;if(ph.scrollTop)ph.scrollTop=0},{passive:true})})();
   /* ---- swipe between pages (right-to-left = next page slides in from the right) ---- */
   (function(){
-    var ph=document.querySelector(".phone"),sx=0,sy=0,t0=0,lock=0,on=false,hs=null,W=390,dxE=0,swallow=0;
+    var ph=document.querySelector(".phone"),sx=0,sy=0,t0=0,lock=0,on=false,hs=null,W=390,dxE=0,swallow=0,raf=0,A=null,B=null,ia=0,ib=-1,lastX=0;
     function busy(){return document.querySelector(".page.show,.detail.open,.sheet.open,.crop.open,.legal.show,.veil.open")}
     function sc(){return window.__s||1}
     function start(x,y,tg){
       on=false;lock=0;dxE=0;
-      if(busy()||!tg||!tg.closest)return;
+      if(!tg||!tg.closest||busy())return;
       if(tg.closest("input[type=range],canvas,.slide,textarea"))return;
-      sx=x;sy=y;t0=Date.now();hs=tg.closest(".xl,.chips");on=true;W=$(tab).offsetWidth||390;
+      sx=x;sy=y;lastX=x;t0=Date.now();hs=tg.closest(".xl,.chips");on=true;
+    }
+    function frame(){
+      raf=0;if(lock!==1)return;
+      A.style.transform="translate3d("+dxE+"px,0,0)";
+      if(B)B.style.transform="translate3d("+((ib-ia)*W+dxE)+"px,0,0)";
     }
     function move(x,y,ev){
       if(!on)return;
+      lastX=x;
       var dx=(x-sx)/sc(),dy=(y-sy)/sc();
       if(!lock){
-        if(Math.abs(dx)<10&&Math.abs(dy)<10)return;
-        if(Math.abs(dx)>Math.abs(dy)*1.3){
+        if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+        if(Math.abs(dx)>Math.abs(dy)*1.2){
           var can=hs&&(dx<0?hs.scrollLeft+hs.clientWidth<hs.scrollWidth-2:hs.scrollLeft>2);
           lock=can?2:1;
         }else lock=2;
-        if(lock===1)TABS.forEach(function(id){$(id).classList.add("drag");$(id).style.visibility="visible"});
+        if(lock===1){
+          ia=TABS.indexOf(tab);ib=ia+(dx<0?1:-1);if(ib<0||ib>3)ib=-1;
+          W=EL[ia].offsetWidth||390;A=EL[ia];B=ib>=0?EL[ib]:null;
+          A.classList.add("drag");A.style.visibility="visible";
+          if(B){B.classList.add("drag");B.style.visibility="visible"}
+        }
       }
       if(lock!==1)return;
       if(ev&&ev.cancelable)ev.preventDefault();
-      var idx=TABS.indexOf(tab),nb=idx+(dx<0?1:-1);
-      dxE=(nb<0||nb>=TABS.length)?dx*0.28:dx;
-      TABS.forEach(function(id,i){$(id).style.transform="translateX("+((i-idx)*W+dxE)+"px)"});
+      /* direction can flip while dragging: keep the neighbour on the correct side */
+      var want=ia+(dx<0?1:-1);want=(want<0||want>3)?-1:want;
+      if(want!==ib){
+        if(B){B.classList.remove("drag");B.style.transform="translate3d("+((ib-ia)*100)+"%,0,0)"}
+        ib=want;B=ib>=0?EL[ib]:null;
+        if(B){B.classList.add("drag");B.style.visibility="visible"}
+      }
+      dxE=ib<0?dx*0.28:dx;
+      if(!raf)raf=requestAnimationFrame(frame);
     }
     function end(x,cancel){
       if(!on)return;on=false;
       if(lock!==1)return;
+      if(raf){cancelAnimationFrame(raf);raf=0}
       swallow=Date.now();
-      var dx=(x-sx)/sc(),dt=Math.max(1,Date.now()-t0),v=dx/dt,idx=TABS.indexOf(tab),nb=idx+(dx<0?1:-1);
-      var go=!cancel&&nb>=0&&nb<TABS.length&&(Math.abs(dx)>W*0.2||Math.abs(v)>0.45);
-      void ph.offsetWidth;
-      if(go)setTab(TABS[nb]);else place(idx,true);
+      var dx=(x-sx)/sc(),dt=Math.max(1,Date.now()-t0),v=dx/dt;
+      var go=!cancel&&ib>=0&&(Math.abs(dx)>W*0.18||Math.abs(v)>0.4);
+      A.classList.remove("drag");if(B)B.classList.remove("drag");
+      void A.offsetWidth;
+      if(go)setTab(TABS[ib]);else place(ia,true);
+      A=B=null;
     }
     ph.addEventListener("touchstart",function(e){if(e.touches.length>1){on=false;return}start(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
     ph.addEventListener("touchmove",function(e){move(e.touches[0].clientX,e.touches[0].clientY,e)},{passive:false});
     ph.addEventListener("touchend",function(e){end(e.changedTouches[0].clientX,false)},{passive:true});
-    ph.addEventListener("touchcancel",function(e){end(sx,true)},{passive:true});
+    ph.addEventListener("touchcancel",function(){end(lastX,true)},{passive:true});
     var md=false;
     ph.addEventListener("mousedown",function(e){if(e.button)return;md=true;start(e.clientX,e.clientY,e.target)});
     window.addEventListener("mousemove",function(e){if(md)move(e.clientX,e.clientY,e)});
@@ -905,7 +940,7 @@ body{background:#1b2270}
       b.appendChild(i);b.appendChild(l);b.appendChild(v);b.appendChild(c);b.onclick=r[3];L.appendChild(b);
     });
     $("pAdm").style.display="none";
-    $("pAvatar").onclick=function(){$("avatar").click()};
+    $("pAvatar").onclick=openPhotoMenu;
     $("pEdit").onclick=function(){viaMenu("oProf",true)};
     $("pOut").onclick=function(){$("oOut").click()};
   })();
@@ -1362,7 +1397,7 @@ body{background:#1b2270}
   $("oProf").onclick=function(){closeSheet();swap("setup");openSetup(true)};
   $("oOut").onclick=function(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
   /* ===== Subscription: free trial + manual UPI payments ===== */
-  var ADMIN_EMAIL="rishabhmanik18@gmail.com",TRIAL_DAYS=7,PAY_UPI="devraj2000@fam",PAY_WA="9991277705",CONTACT_EMAIL="rishabhmanik18@gmail.com";
+  var ADMIN_EMAIL="rishabhmanik18@gmail.com",TRIAL_DAYS=7,TRIAL_MAX=10,PAY_UPI="devraj2000@fam",PAY_WA="9991277705",CONTACT_EMAIL="rishabhmanik18@gmail.com";
   var sub=null,subUnsub=null,payMode="",blkE=false,blkUnsub=null;
   /* plans: m = months added, price = what is charged, old = crossed-out price */
   var PLANS=[{m:1,price:69,old:99,name:"1 month"},{m:6,price:399,old:599,name:"6 months",badge:"POPULAR"},{m:12,price:699,old:1199,name:"1 year",badge:"BEST VALUE"}],selPlan=1;
@@ -1420,7 +1455,7 @@ body{background:#1b2270}
       checkClock();
     });
   }
-  function stopSub(){if(subUnsub){subUnsub();subUnsub=null}if(blkUnsub){blkUnsub();blkUnsub=null}blkE=false;sub=null;payMode="";$("paywall").classList.remove("show");$("subCard").style.display="none";$("prem").classList.remove("on");$("avatar").classList.remove("gold");$("pPrem").classList.remove("on");$("pAvatar").classList.remove("gold")}
+  function stopSub(){if(subUnsub){subUnsub();subUnsub=null}if(blkUnsub){blkUnsub();blkUnsub=null}blkE=false;sub=null;payMode="";$("paywall").classList.remove("show");$("subCard").style.display="none";$("prem").classList.remove("on");$("avatar").classList.remove("gold");$("pPrem").classList.remove("on");$("pAvatar").classList.remove("gold");$("trialB").classList.remove("on");$("pTrial").classList.remove("on")}
   function showPay(mode,i){
     payMode=mode;
     var bl=mode==="blocked";["pwBox","pwSlide","pwNote","pwInfo","pwPlans"].forEach(function(id){$(id).style.display=bl?"none":""});
@@ -1436,11 +1471,11 @@ body{background:#1b2270}
     prow("Selected plan",P.name+" · ₹"+P.price);
     prow("Your status",inf.state==="paid"?"Subscribed":inf.state==="trial"?"Free trial ("+TRIAL_DAYS+" days)":"Not active");
     if(inf.state==="paid"||inf.state==="trial")prow(inf.state==="paid"?"Valid until":"Trial ends",fd(new Date(inf.end-1))+" · "+leftTxt(inf.ms));
-    prow("Includes","Download member sheet (PDF & Excel)");
-    $("pwH").textContent=mode==="lock"?(i&&i.paidBefore?"Your subscription has ended":"Your free trial has ended"):(infoOf(sub).state==="paid"?"Your subscription":"Subscribe to Gym Data");
-    $("pwLead").textContent=mode==="lock"
+    prow("Includes","Unlimited members + sheet download (PDF & Excel)");
+    $("pwH").textContent=mode==="limit"?"Member limit reached":mode==="lock"?(i&&i.paidBefore?"Your subscription has ended":"Your free trial has ended"):(infoOf(sub).state==="paid"?"Your subscription":"Subscribe to Gym Data");
+    $("pwLead").textContent=mode==="limit"?"Free trial allows up to "+TRIAL_MAX+" members. Choose a plan and pay ₹"+P.price+" for "+P.name+" by UPI to add more. Your current members are safe.":mode==="lock"
       ?"Choose a plan, then pay ₹"+P.price+" for "+P.name+" by UPI. Your members and data are safe and will be here as soon as you renew."
-      :(infoOf(sub).state==="paid"?"You can renew early — your plan time is added on top of your current time. Pick a plan, pay by UPI and send us the screenshot.":"Free trial gives you everything except downloading the member sheet. Pick a plan, pay ₹"+P.price+" for "+P.name+" by UPI and send us the screenshot.");
+      :(infoOf(sub).state==="paid"?"You can renew early — your plan time is added on top of your current time. Pick a plan, pay by UPI and send us the screenshot.":"Free trial allows up to "+TRIAL_MAX+" members and no sheet downloads. Pick a plan, pay ₹"+P.price+" for "+P.name+" by UPI and send us the screenshot.");
     $("pwUpi").textContent=PAY_UPI;pwS.setLabel("Slide to pay ₹"+P.price+" with UPI");pwS.reset();
     $("pwClose").style.display=mode==="lock"?"none":"";$("pwLockBtns").style.display=mode==="lock"?"":"none";
     $("paywall").classList.add("show");
@@ -1449,6 +1484,7 @@ body{background:#1b2270}
     var i=infoOf(sub),adm=isAdminUser(),c=$("subCard");
     $("oAdmin").style.display=adm?"":"none";
     var prem=(adm||i.state==="paid")&&!((sub&&sub.blocked||blkE)&&!adm);$("prem").classList.toggle("on",prem);$("avatar").classList.toggle("gold",prem);$("pPrem").classList.toggle("on",prem);$("pAvatar").classList.toggle("gold",prem);
+    var tr=!adm&&i.state==="trial"&&!((sub&&sub.blocked)||blkE),tt="TRIAL · "+(i.days||0)+"D LEFT";$("trialB").classList.toggle("on",tr);$("pTrial").classList.toggle("on",tr);$("trialT").textContent=tt;$("pTrialT").textContent=tt;
     var blk=!adm&&!!((sub&&sub.blocked)||blkE);
     if(blk){showPay("blocked")}
     else if(!adm&&i.state==="expired"){showPay("lock",i)}
