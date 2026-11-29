@@ -662,6 +662,8 @@ body{background:#1b2270}
   function uref(){return db.collection("users").doc(user.uid)}
   function mref(){return uref().collection("members")}
   function fail(er){console.error(er);alert("Could not save to your account. Please check your internet connection.")}
+  /* member ids: the first 10 are fixed slots (s0..s9) so the server rules can cap a free trial at 10 members */
+  function newMemberId(){var used={};members.forEach(function(m){used[m.id]=1});for(var i=0;i<10;i++){if(!used["s"+i])return"s"+i}return"m"+Date.now()}
   function saveMember(m){if(!db||!user)return;mref().doc(m.id).set(m).catch(fail)}
   function delMember(id){if(!db||!user)return;mref().doc(id).delete().catch(fail)}
   function savePhoto(){if(!db||!user)return;uref().set({photo:ownerPhoto,photoSrc:ownerPhotoSrc},{merge:true}).catch(fail)}
@@ -773,7 +775,7 @@ body{background:#1b2270}
     var rec={name:name,phone:$("phone").value.trim(),age:$("age").value,start:start,plan:$("plan").value,fee:$("fee").value,notes:$("notes").value.trim()};
     if(!editId&&trialFull()){saveS.reset();closeSheet();leave();showPay("limit");return}
     var tgt;
-    if(editId){tgt=byId(editId);Object.assign(tgt,rec)}else{rec.id="m"+Date.now();rec.joined=start;members.push(rec);tgt=rec}
+    if(editId){tgt=byId(editId);Object.assign(tgt,rec)}else{rec.id=newMemberId();rec.joined=start;members.push(rec);tgt=rec}
     saveMember(tgt);closeSheet();render();if(editId&&openId)openDetail(openId);leave();
   });
   $("del").onclick=function(){
@@ -1642,7 +1644,7 @@ body{background:#1b2270}
     var ops=[];
     if(Object.keys(top).length)ops.push(function(bt){bt.set(uref(),top,{merge:true})});
     if(hasM)lm.forEach(function(m){if(m&&m.id)ops.push(function(bt){bt.set(mref().doc(m.id),m)})});
-    var chunks=[];for(var i=0;i<ops.length;i+=400)chunks.push(ops.slice(i,i+400));
+    var chunks=[];for(var i=0;i<ops.length;i+=6)chunks.push(ops.slice(i,i+6));
     Promise.all(chunks.map(function(c){var bt=db.batch();c.forEach(function(f){f(bt)});return bt.commit()}))
       .then(function(){try{[LM,LP,LH,LS].forEach(function(k){localStorage.removeItem(k)})}catch(e){}})
       .catch(function(er){console.error(er)});
