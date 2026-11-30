@@ -12,18 +12,27 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Install dependencies
         run: npm install
 
       - name: Add Android platform
         run: npx cap add android
+
+      # Min SDK = Android 9 (API 28), Target SDK = Android 17 (API 37)
+      # compileSdk stays at Capacitor 8's supported level (36); targetSdk can be higher.
+      - name: Set min and target SDK
+        run: |
+          F=android/variables.gradle
+          sed -i -E 's/^(\s*minSdkVersion\s*=\s*)[0-9]+/\128/' $F
+          sed -i -E 's/^(\s*targetSdkVersion\s*=\s*)[0-9]+/\137/' $F
+          grep -nE "minSdkVersion|targetSdkVersion|compileSdkVersion" $F
 
       # Native "save to Downloads" plugin (downloads without the share sheet)
       - name: Add Downloader plugin
