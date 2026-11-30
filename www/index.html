@@ -310,6 +310,26 @@ body{background:#1b2270}
 .fhint.bad{color:#ffc2cb}.fhint.ok{color:#8dffb0}
 #saveSlide.off{pointer-events:auto}
 #cSlide{width:260px;margin:0}
+/* app-style dialogs, pickers, lists */
+#dgM{white-space:pre-line}
+.opt.can.dg{background:linear-gradient(90deg,#ff8fa0,#ff5470)!important}
+.opt.sel{border-color:rgba(255,255,255,.85);background:linear-gradient(135deg,rgba(184,107,255,.38),rgba(77,178,255,.24));font-weight:600}
+.pick{text-align:left;cursor:pointer;display:block}
+.pick:after{content:"▾";float:right;opacity:.8}
+.tap{cursor:pointer;position:relative}
+.tap:active{transform:scale(.98)}
+.tap:after{content:"›";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:26px;line-height:1;color:var(--muted)}
+.sc.tap{padding-right:34px}
+.hist{padding:4px 14px}
+.hr{padding:10px 0;border-bottom:1px solid var(--line)}.hr:last-child{border:0}
+.ht{display:flex;justify-content:space-between;align-items:center}
+.ht b{font-size:14px;font-weight:600}
+.hr p{margin:3px 0 0;font-size:12px}.hr p.hs{color:var(--muted);font-size:11px}
+.hg{font-size:10px;padding:3px 10px;border-radius:999px;background:rgba(255,255,255,.18)}
+.hg.on{background:rgba(61,255,110,.22);color:#8dffb0}
+.hg.bad{background:rgba(255,107,107,.22);color:#ffb0b0}
+.hg.soon{background:rgba(255,194,74,.22);color:#ffd98a}
+#lsList{margin-top:10px}
 .sheet:not(.open) .slide .lbl span,.page:not(.show) .slide .lbl span,.detail:not(.open) .slide .lbl span,.crop:not(.open) .slide .lbl span{animation-play-state:paused}
 .slide .knob,.slide .fill{will-change:transform,width}
 .tb,.plan,.chip,.slide .knob{transition-property:transform,opacity,background-color,box-shadow}
@@ -335,9 +355,9 @@ body{background:#1b2270}
     <div class="glass subc" id="subCard" style="display:none;cursor:pointer"><div><b id="subT"></b><span id="subS"></span></div><button type="button" id="subBtn">Subscribe</button></div>
     <div class="sec">Overview</div>
     <div class="stg">
-      <div class="glass sc wide"><b id="dTot">0</b><span>Total members</span></div>
-      <div class="glass sc"><b id="dJoin" style="color:var(--green)">0</b><span id="dJoinS">Joined this month</span></div>
-      <div class="glass sc"><b id="dLeft" style="color:var(--red)">0</b><span id="dLeftS">Left this month</span></div>
+      <div class="glass sc wide tap" id="cTot" role="button" tabindex="0"><b id="dTot">0</b><span>Total members</span></div>
+      <div class="glass sc tap" id="cJoin" role="button" tabindex="0"><b id="dJoin" style="color:var(--green)">0</b><span id="dJoinS">Joined this month</span></div>
+      <div class="glass sc tap" id="cLeft" role="button" tabindex="0"><b id="dLeft" style="color:var(--red)">0</b><span id="dLeftS">Left this month</span></div>
     </div>
   </div>
 
@@ -404,6 +424,8 @@ body{background:#1b2270}
     </div>
     <a class="callbtn" id="call" href="#">📞&nbsp; Call member</a>
     <div class="slide" id="renewSlide" data-label="Slide to renew membership"></div>
+    <div class="sec" id="histT" style="margin:18px 4px 8px"></div>
+    <div class="glass hist" id="hist"></div>
     
   </div>
 
@@ -574,6 +596,29 @@ body{background:#1b2270}
     <div class="slide" id="cSlide" data-label="Slide to save photo"></div>
     <button class="ghost" id="cCancel" type="button">Cancel</button>
   </div>
+  <div class="veil" id="lsVeil" style="z-index:70"></div>
+  <div class="sheet" id="lsSheet" style="z-index:71">
+    <div class="grab"></div>
+    <h2 id="lsT"></h2>
+    <p class="warn" id="lsS" style="margin:4px 0 0"></p>
+    <div class="list" id="lsList"></div>
+    <button class="opt can" id="lsX" type="button">Close</button>
+  </div>
+  <div class="veil" id="pkVeil" style="z-index:76"></div>
+  <div class="sheet" id="pkSheet" style="z-index:77">
+    <div class="grab"></div>
+    <h2 id="pkT"></h2>
+    <div id="pkList"></div>
+  </div>
+  <div class="veil" id="dgVeil" style="z-index:80"></div>
+  <div class="sheet" id="dgSheet" style="z-index:81;text-align:center">
+    <div class="grab"></div>
+    <div id="dgIco" style="font-size:38px;margin-top:2px"></div>
+    <h2 id="dgT"></h2>
+    <p class="warn" id="dgM" style="margin:8px 0 4px"></p>
+    <button class="opt can" id="dgOk" type="button"></button>
+    <button class="opt" id="dgNo" type="button" style="text-align:center"></button>
+  </div>
   <div class="sheet" id="dlSheet">
     <div class="grab"></div>
     <h2>Download sheet</h2>
@@ -589,8 +634,8 @@ body{background:#1b2270}
     <div class="two"><div><label>Phone *</label><input class="f" id="phone" type="tel" inputmode="tel"></div><div><label>Age *</label><input class="f" id="age" type="number" min="1" max="120" inputmode="numeric"></div></div>
     <div class="two"><div><label>Start date *</label><input class="f" id="start" type="date"></div>
     <div><label>Plan *</label><select class="f" id="plan"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option><option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option><option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option></select></div></div>
-    <div class="two"><div><label>Fee paid (₹) *</label><input class="f" id="fee" type="number" min="0" inputmode="numeric"></div><div><label>Pending (₹) *</label><input class="f" id="pend" type="number" min="0" inputmode="numeric"></div></div>
-    <label>Notes *</label><textarea class="f" id="notes" rows="2"></textarea>
+    <div class="two"><div><label>Fee paid (₹) *</label><input class="f" id="fee" type="number" min="0" inputmode="numeric"></div><div><label>Pending (₹)</label><input class="f" id="pend" type="number" min="0" inputmode="numeric" value="0"></div></div>
+    <label>Notes <span style="opacity:.65">(optional)</span></label><textarea class="f" id="notes" rows="2"></textarea>
     <div class="fhint bad" id="fHint"></div>
     <div class="slide small" id="saveSlide" data-label="Slide to save"></div>
     <div class="btns" style="margin-top:8px"><button id="cancel">Cancel</button></div>
@@ -693,7 +738,7 @@ body{background:#1b2270}
   /* ===== Cloud storage (Firestore): users/{uid}  +  users/{uid}/members/{id} ===== */
   function uref(){return db.collection("users").doc(user.uid)}
   function mref(){return uref().collection("members")}
-  function fail(er){console.error(er);alert("Could not save to your account. Please check your internet connection.")}
+  function fail(er){console.error(er);dlg({icon:"⚠️",title:"Could not save",msg:"Please check your internet connection and try again.",ok:"OK",cancel:null})}
   /* member ids: the first 10 are fixed slots (s0..s9) so the server rules can cap a free trial at 10 members */
   function newMemberId(){var used={};members.forEach(function(m){used[m.id]=1});for(var i=0;i<10;i++){if(!used["s"+i])return"s"+i}return"m"+Date.now()}
   function saveMember(m){if(!db||!user)return;mref().doc(m.id).set(m).catch(fail)}
@@ -708,6 +753,92 @@ body{background:#1b2270}
   function frac(m,d){return Math.max(0,Math.min(1,d/(m.plan*30.4)))}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function byId(id){return members.find(function(x){return x.id===id})}
+
+  /* ===== App-style popups (replace the phone's default alert / confirm / prompt) ===== */
+  var dgCb=null;
+  function dlg(o){
+    $("dgIco").textContent=o.icon||"";$("dgT").textContent=o.title||"";$("dgM").textContent=o.msg||"";
+    var ok=$("dgOk"),no=$("dgNo");ok.textContent=o.ok||"OK";ok.classList.toggle("dg",!!o.danger);
+    no.style.display=o.cancel===null?"none":"";no.textContent=o.cancel||"Cancel";
+    dgCb={ok:o.onOk,no:o.onCancel};
+    $("dgVeil").classList.add("open");$("dgSheet").classList.add("open");
+  }
+  function dlgClose(yes){
+    var c=dgCb;dgCb=null;$("dgVeil").classList.remove("open");$("dgSheet").classList.remove("open");
+    if(c){var f=yes?c.ok:c.no;if(f)f()}
+  }
+  function ask(title,msg,ok,fn,danger,icon){dlg({icon:icon||(danger?"⚠️":"❓"),title:title,msg:msg,ok:ok,danger:danger,onOk:fn})}
+  $("dgOk").onclick=function(){dlgClose(true)};
+  $("dgNo").onclick=function(){dlgClose(false)};
+  $("dgVeil").onclick=function(){dlgClose(false)};
+  /* list picker replaces the phone's default <select> popup */
+  function pkClose(){$("pkVeil").classList.remove("open");$("pkSheet").classList.remove("open")}
+  function openPicker(title,sel){
+    $("pkT").textContent=title;var L=$("pkList");L.textContent="";
+    Array.prototype.forEach.call(sel.options,function(o){
+      var b=el("button","opt"+(o.value===sel.value?" sel":""),o.text);b.type="button";
+      b.onclick=function(){sel.value=o.value;sel.dispatchEvent(new Event("change"));if(sel.sync)sel.sync();pkClose()};
+      L.appendChild(b);
+    });
+    $("pkVeil").classList.add("open");$("pkSheet").classList.add("open");
+    var on=L.querySelector(".sel");if(on)setTimeout(function(){$("pkSheet").scrollTop=on.offsetTop-120},60);
+  }
+  $("pkVeil").onclick=pkClose;
+  function pickify(id,title){
+    var s=$(id),b=el("button","f pick");b.type="button";b.id=id+"Btn";b.style.flex=s.style.flex||"";
+    s.style.display="none";s.parentNode.insertBefore(b,s);
+    s.sync=function(){var o=s.options[s.selectedIndex];b.textContent=o?o.text:""};
+    b.onclick=function(){openPicker(title,s)};s.sync();
+  }
+  /* ===== Membership history: every time a member joined or renewed ===== */
+  function histOf(m){
+    if(m.history&&m.history.length)return m.history;
+    var h=[{t:"join",start:m.joined||m.start,plan:m.plan}];
+    if(m.joined&&m.joined!==m.start)h.push({t:"renew",start:m.start,plan:m.plan});
+    return h;
+  }
+  function syncHist(m){
+    var h=histOf(m).map(function(x){return Object.assign({},x)}),last=h[h.length-1];
+    last.start=m.start;last.plan=m.plan;if(h.length===1)m.joined=m.start;m.history=h;
+  }
+  function renderHist(m){
+    var h=histOf(m),n=h.length,box=$("hist"),dl=daysLeft(m);box.textContent="";
+    $("histT").textContent="Membership history · "+n+(n===1?" membership":" memberships");
+    h.slice().reverse().forEach(function(x,k){
+      var i=n-1-k,row=el("div","hr"),top=el("div","ht"),cur=i===n-1;
+      top.appendChild(el("b",null,i===0?"Joined":"Renewed"+(n>2?" #"+i:"")));
+      top.appendChild(el("span","hg"+(cur?(dl<=0?" bad":dl<=7?" soon":" on"):""),cur?(dl<=0?"Expired":dl<=7?"Ending soon":"Current"):"Ended"));
+      row.appendChild(top);
+      row.appendChild(el("p",null,fd(parse(x.start))+"  →  "+fd(expiry(x))));
+      row.appendChild(el("p","hs",x.plan+(+x.plan===1?" month":" months")));
+      box.appendChild(row);
+    });
+  }
+  /* ===== Home cards: who joined / who left ===== */
+  function lsClose(){$("lsVeil").classList.remove("open");$("lsSheet").classList.remove("open")}
+  function lsOpen(kind){
+    var now=TNOW(),y=now.getFullYear(),mo=now.getMonth(),ml=MON[mo]+" "+y,rows=[];
+    members.forEach(function(m){
+      var j=joinedOf(m),e=expiry(m);
+      if(kind==="all")rows.push({m:m,d:j,t:"Joined "+fd(j)});
+      else if(kind==="join"&&j.getFullYear()===y&&j.getMonth()===mo)rows.push({m:m,d:j,t:"Joined "+fd(j)});
+      else if(kind==="left"&&e.getFullYear()===y&&e.getMonth()===mo&&daysLeft(m)<=0)rows.push({m:m,d:e,t:"Left on "+fd(e)});
+    });
+    if(kind==="all")rows.sort(function(a,b){return a.m.name.localeCompare(b.m.name)});else rows.sort(function(a,b){return b.d-a.d});
+    $("lsT").textContent=kind==="all"?"Total members":kind==="join"?"Joined in "+ml:"Left in "+ml;
+    $("lsS").textContent=rows.length+(rows.length===1?" member":" members");
+    var L=$("lsList");L.textContent="";
+    if(!rows.length)L.appendChild(el("div","empty",kind==="join"?"Nobody joined this month yet.":kind==="left"?"Nobody has left this month.":"No members yet."));
+    rows.forEach(function(x){
+      var m=x.m,d=daysLeft(m),c=el("div","glass mc"),i=el("div","mi");
+      i.appendChild(el("h3",null,m.name));i.appendChild(el("p",null,m.phone||"No phone"));i.appendChild(el("p",null,x.t));
+      c.appendChild(i);c.appendChild(el("span","hg"+(d<=0?" bad":d<=7?" soon":" on"),d<=0?"Expired":d<=7?"Ending soon":"Active"));
+      c.onclick=function(){lsClose();openDetail(m.id);push("member")};
+      L.appendChild(c);
+    });
+    $("lsVeil").classList.add("open");$("lsSheet").classList.add("open");
+  }
+  $("lsVeil").onclick=lsClose;$("lsX").onclick=lsClose;
 
   var FILTERS=[["all","All"],["soon","Expiring soon"],["active","Active"],["expired","Expired"]];
   function renderChips(){var c=$("chips");c.textContent="";FILTERS.forEach(function(f){var b=el("button","chip"+(filter===f[0]?" on":""),f[1]);b.onclick=function(){filter=f[0];renderChips();render()};c.appendChild(b)})}
@@ -781,7 +912,7 @@ body{background:#1b2270}
     var rows=$("rows");rows.textContent="";
     [["Started",show(parse(m.start))],["Expires",show(expiry(m))],["Plan",m.plan+(+m.plan===1?" month":" months")],["Fee paid",m.fee?"₹"+inr(feeOf(m)):"—"],["Pending","₹"+inr(pendOf(m))],["Phone",m.phone||"—"],["Notes",m.notes||"—"]].forEach(function(r){
       var row=el("div","r");row.appendChild(el("span",null,r[0]));row.appendChild(el("b",null,r[1]));rows.appendChild(row)});
-    renewS.reset();renewS.setLabel("Slide to renew · "+m.plan+(+m.plan===1?" month":" months"));
+    renderHist(m);renewS.reset();renewS.setLabel("Slide to renew · "+m.plan+(+m.plan===1?" month":" months"));
     $("detail").classList.add("open");
   }
   $("back").onclick=function(){$("detail").classList.remove("open");openId=null;render();leave()};
@@ -790,15 +921,25 @@ body{background:#1b2270}
   var renewS=makeSlide("renewSlide",function(){
     var m=byId(openId);if(!m){renewS.reset();return}
     var ex=expiry(m),t=TNOW();t=new Date(t.getFullYear(),t.getMonth(),t.getDate());
-    var base=ex>t?ex:t;
-    if(!m.joined)m.joined=m.start;m.start=fmt(base);saveMember(m);
-    setTimeout(function(){openDetail(m.id);render();toast("Renewed until "+show(expiry(m)))},350);
+    var base=ex>t?ex:t,ns=fmt(base),ne=expiry({start:ns,plan:m.plan}),n=+m.plan,before=histOf(m).length;
+    dlg({icon:"🔄",title:"Renew membership?",
+      msg:m.name+" · "+n+(n===1?" month":" months")+"\nNew period: "+fd(base)+" → "+fd(ne)+(before>1?"\nRenewed "+(before-1)+(before===2?" time":" times")+" before":""),
+      ok:"Yes, renew",cancel:"Not now",
+      onOk:function(){
+        var mm=byId(openId)||m;
+        if(!mm.joined)mm.joined=mm.start;
+        mm.history=histOf(mm).map(function(x){return Object.assign({},x)});
+        mm.history.push({t:"renew",start:ns,plan:mm.plan,at:tnow()});
+        mm.start=ns;saveMember(mm);
+        setTimeout(function(){openDetail(mm.id);render();toast("Renewed until "+show(expiry(mm)))},350);
+      },
+      onCancel:function(){renewS.reset()}});
   });
   function openSheet(id){
     editId=id||null;var m=id?byId(id):null;
     $("sT").textContent=m?"Edit member":"Add new member";
     $("name").value=m?m.name:"";$("phone").value=m&&m.phone||"";$("age").value=m&&m.age||"";
-    $("start").value=m?m.start:fmt(TNOW());$("plan").value=m?m.plan:"1";$("fee").value=m&&m.fee!=null?m.fee:"";$("pend").value=m?(m.pend!=null?m.pend:"0"):"";$("notes").value=m&&m.notes||"";
+    $("start").value=m?m.start:fmt(TNOW());$("plan").value=m?m.plan:"1";if($("plan").sync)$("plan").sync();$("fee").value=m&&m.fee!=null?m.fee:"";$("pend").value=m?(m.pend!=null?m.pend:"0"):"0";$("notes").value=m&&m.notes||"";
     $("del").style.display=m?"":"none";saveS.reset();saveS.setLabel(m?"Slide to save changes":"Slide to save member");touched={};checkForm();
     $("veil").classList.add("open");$("sheet").classList.add("open");push("form");
   }
@@ -807,9 +948,9 @@ body{background:#1b2270}
   $("add").onclick=function(){if(trialFull()){showPay("limit");return}openSheet()};
   $("cancel").onclick=dismiss;$("veil").onclick=dismiss;
   /* every detail is required: the save slide stays locked until all fields are valid */
-  var FLD=[["name","Full name"],["phone","Phone (10 digits)"],["age","Age"],["start","Start date"],["fee","Fee paid"],["pend","Pending"],["notes","Notes"]],touched={};
+  var FLD=[["name","Full name"],["phone","Phone (10 digits)"],["age","Age"],["start","Start date"],["fee","Fee paid"],["pend","Pending"]],touched={};
   function badField(id){
-    var v=$(id).value.trim();if(!v)return true;
+    var v=$(id).value.trim();if(!v)return id!=="pend";
     if(id==="phone")return v.replace(/\D/g,"").length<10;
     if(id==="age"){var a=+v;return!(a>=1&&a<=120)}
     if(id==="fee"||id==="pend"){var n=+v;return!(isFinite(n)&&n>=0)}
@@ -824,25 +965,29 @@ body{background:#1b2270}
     h.textContent=m.length?"Fill in every detail to save: "+m.map(function(f){return f[1]}).join(", "):"All details filled ✓ Slide to save";
   }
   FLD.forEach(function(f){var e=$(f[0]);["input","change"].forEach(function(ev){e.addEventListener(ev,checkForm)});e.addEventListener("blur",function(){touched[f[0]]=1;checkForm()})});
+  $("pend").addEventListener("focus",function(){var e=this;setTimeout(function(){try{e.select()}catch(x){}},0)});
+  $("pend").addEventListener("blur",function(){if(!this.value.trim())this.value="0";checkForm()});
   $("saveSlide").addEventListener("click",function(){if(this.classList.contains("off")){touchAll();checkForm();toast("Fill in every detail first")}});
   var saveS=makeSlide("saveSlide",function(){
     if(missing().length){touchAll();checkForm();saveS.reset();toast("Fill in every detail first");return}
     var name=$("name").value.trim(),start=$("start").value;
-    var rec={name:name,phone:$("phone").value.trim(),age:$("age").value,start:start,plan:$("plan").value,fee:$("fee").value,pend:$("pend").value,notes:$("notes").value.trim()};
+    var rec={name:name,phone:$("phone").value.trim(),age:$("age").value,start:start,plan:$("plan").value,fee:$("fee").value,pend:$("pend").value.trim()||"0",notes:$("notes").value.trim()};
     if(!editId&&trialFull()){saveS.reset();closeSheet();leave();showPay("limit");return}
     var tgt;
-    if(editId){tgt=byId(editId);Object.assign(tgt,rec)}else{rec.id=newMemberId();rec.joined=start;members.push(rec);tgt=rec}
+    if(editId){tgt=byId(editId);Object.assign(tgt,rec);syncHist(tgt)}else{rec.id=newMemberId();rec.joined=start;rec.history=[{t:"join",start:start,plan:rec.plan,at:tnow()}];members.push(rec);tgt=rec}
     saveMember(tgt);closeSheet();render();if(editId&&openId)openDetail(openId);leave();
   });
   $("del").onclick=function(){
-    if(!confirm("Delete this member permanently?"))return;
-    var delId=editId;members=members.filter(function(x){return x.id!==delId});delMember(delId);closeSheet();
-    $("detail").classList.remove("open");openId=null;render();leaveAll();
+    var delId=editId,dm=byId(delId);
+    ask("Delete member?",(dm?dm.name+" and their":"This member and their")+" full membership history will be deleted permanently. This can’t be undone.","Yes, delete",function(){
+      members=members.filter(function(x){return x.id!==delId});delMember(delId);closeSheet();
+      $("detail").classList.remove("open");openId=null;render();leaveAll();
+    },true,"🗑️");
   };
   $("q").oninput=render;
   var PK="gym_owner_photo";
   function paint(){var u=ownerPhoto;var a=$("avatar");a.style.backgroundImage=u?"url('"+u+"')":"";a.textContent=u?"":"👤";$("oRem").style.display=u?"":"none"}
-  function pick(file){if(!file)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,700/Math.max(im.width,im.height)),sc=document.createElement("canvas");sc.width=Math.round(im.width*m);sc.height=Math.round(im.height*m);sc.getContext("2d").drawImage(im,0,0,sc.width,sc.height);closeSheet();openCrop(sc)};im.onerror=function(){alert("Could not read that image.")};im.src=r.result};r.readAsDataURL(file)}
+  function pick(file){if(!file)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=Math.min(1,700/Math.max(im.width,im.height)),sc=document.createElement("canvas");sc.width=Math.round(im.width*m);sc.height=Math.round(im.height*m);sc.getContext("2d").drawImage(im,0,0,sc.width,sc.height);closeSheet();openCrop(sc)};im.onerror=function(){dlg({icon:"⚠️",title:"Couldn’t read photo",msg:"Please pick a different image.",ok:"OK",cancel:null})};im.src=r.result};r.readAsDataURL(file)}
   function openPhotoMenu(){paint();var has=ownerPhotoSrc;$("oAdj").style.display=has&&$("oRem").style.display!=="none"?"":"none";$("veil").classList.add("open");$("pmenu").classList.add("open");push("photo")};
   $("avatar").onclick=function(){setTab("prf")};
   $("oGal").onclick=function(){$("fGal").click()};
@@ -866,7 +1011,7 @@ body{background:#1b2270}
   $("cReset").onclick=function(){cx=cy=0;setZ(1)};
   $("cCancel").onclick=function(){$("crop").classList.remove("open");leave()};
   function saveCrop(){var S=240,k=S/V,c=document.createElement("canvas");c.width=c.height=S;var d=cdim();c.getContext("2d").drawImage(cimg,(V/2-d.w/2+cx)*k,(V/2-d.h/2+cy)*k,d.w*k,d.h*k);
-    try{ownerPhoto=c.toDataURL("image/jpeg",.88);if(cimg.toDataURL)ownerPhotoSrc=cimg.toDataURL("image/jpeg",.85);savePhoto()}catch(e){alert("Could not save the photo.");cS.reset();return}paint();$("crop").classList.remove("open");leave()}
+    try{ownerPhoto=c.toDataURL("image/jpeg",.88);if(cimg.toDataURL)ownerPhotoSrc=cimg.toDataURL("image/jpeg",.85);savePhoto()}catch(e){dlg({icon:"⚠️",title:"Couldn’t save photo",msg:"Please try again.",ok:"OK",cancel:null});cS.reset();return}paint();$("crop").classList.remove("open");leave()}
   var cS=makeSlide("cSlide",saveCrop);
   $("oAdj").onclick=function(){var u=ownerPhotoSrc;if(!u)return;var im=new Image();im.onload=function(){closeSheet();openCrop(im)};im.src=u};
   function fit(){var s=innerWidth>=430?Math.min((innerWidth-16)/390,(innerHeight-16)/844,1):1;window.__s=s;document.documentElement.style.setProperty("--s",s)}
@@ -1350,6 +1495,9 @@ body{background:#1b2270}
   function onBack(){
     var cl=function(id,c){return $(id).classList.contains(c)};
     if(cl("clock","show"))return;
+    if(cl("dgSheet","open")){dlgClose(false);return}
+    if(cl("pkSheet","open")){pkClose();return}
+    if(cl("lsSheet","open")){lsClose();return}
     if(cl("legal","show")){$("legalX").click();return}
     if(cl("crop","open")){$("cCancel").click();return}
     if(cl("delacct","show")){if(delBusy)return;if($("dDone").style.display!=="none")return;$("dCancel").click();return}
@@ -1459,7 +1607,8 @@ body{background:#1b2270}
   var sS=makeSlide("sSlide",doSetup);
   $("sCancel").onclick=function(){leave()};
   $("oProf").onclick=function(){closeSheet();swap("setup");openSetup(true)};
-  $("oOut").onclick=function(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
+  function doSignOut(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()}
+  $("oOut").onclick=function(){ask("Log out?","You will need to sign in again to see your members.","Yes, log out",doSignOut,false,"↪️")};
   /* ===== Subscription: free trial + manual UPI payments ===== */
   var ADMIN_EMAIL="rishabhmanik18@gmail.com",TRIAL_DAYS=7,TRIAL_MAX=10,PAY_UPI="devraj2000@fam",PAY_WA="9991277705",CONTACT_EMAIL="rishabhmanik18@gmail.com";
   var sub=null,subUnsub=null,payMode="",blkE=false,blkUnsub=null;
@@ -1598,7 +1747,8 @@ body{background:#1b2270}
   $("pwClose").onclick=function(){payMode="";$("paywall").classList.remove("show")};
   $("pwCopy").onclick=function(){
     var t=PAY_UPI;
-    try{navigator.clipboard.writeText(t).then(function(){toast("UPI ID copied")},function(){prompt("Copy this UPI ID",t)})}catch(e){prompt("Copy this UPI ID",t)}
+    var showId=function(){dlg({icon:"💳",title:"UPI ID",msg:t,ok:"OK",cancel:null})};
+    try{navigator.clipboard.writeText(t).then(function(){toast("UPI ID copied")},showId)}catch(e){showId()}
   };
   var pwS=makeSlide("pwSlide",function(){
     setTimeout(function(){pwS.reset()},1800);
@@ -1609,7 +1759,7 @@ body{background:#1b2270}
     var t=bl?"Hi, my Gym Data account is suspended. Please help.\nAccount: "+((user&&user.email)||""):"Hi, I have paid ₹"+curPlan().price+" for Gym Data ("+curPlan().name+" plan).\nAccount: "+((user&&user.email)||"")+"\nGym: "+((prof&&prof.gym)||"");
     window.open(waLink(PAY_WA,t),"_blank");
   };
-  $("pwOut").onclick=function(){$("paywall").classList.remove("show");payMode="";if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()};
+  $("pwOut").onclick=function(){ask("Log out?","You will need to sign in again.","Yes, log out",function(){$("paywall").classList.remove("show");payMode="";if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()},false,"↪️")};
   $("pwDel").onclick=function(){push("delete");openDelete()};
   /* ---- admin: manage gym owners (only the admin e-mail; Firestore rules enforce it on the server too) ---- */
   var adRows=[],adFilter="all",adCur=null,AD_F=[["all","All"],["paid","Paid"],["trial","Trial"],["exp","Expired"],["blk","Blocked"]];
@@ -1659,44 +1809,49 @@ body{background:#1b2270}
     $("amBlock").textContent=r.blocked?"Unblock access":"Block access";
     $("amRev").style.display=st.k==="paid"?"":"none";$("amWa").style.display=r.phone?"":"none";
   }
-  function adOpen(r){if(!isAdminUser())return;adCur=r;adFill();$("amDate").value="";$("amMonths").value="1";$("adVeil").classList.add("open");$("adSheet").classList.add("open");adHist(r)}
+  function adOpen(r){if(!isAdminUser())return;adCur=r;adFill();$("amDate").value="";$("amMonths").value="1";if($("amMonths").sync)$("amMonths").sync();$("adVeil").classList.add("open");$("adSheet").classList.add("open");adHist(r)}
   function adClose(){adCur=null;$("adVeil").classList.remove("open");$("adSheet").classList.remove("open")}
   function adWrite(r,dbf,loc,log,tt){
     if(!isAdminUser())return;
     db.collection("subscriptions").doc(r.id).update(dbf).then(function(){
       Object.keys(loc).forEach(function(k){r[k]=loc[k]});adLog(r,log);adRender();adFill();toast(tt);
-    }).catch(function(er){console.error(er);alert("Could not update. "+(er&&er.code||""))});
+    }).catch(function(er){console.error(er);dlg({icon:"⚠️",title:"Could not update",msg:String(er&&er.code||"Please try again."),ok:"OK",cancel:null})});
   }
   function TS(ms){return firebase.firestore.Timestamp.fromDate(new Date(ms))}
   function who(r){return r.gym||r.name||r.email}
   (function(){var sl=$("amMonths");for(var k=1;k<=12;k++){var o=document.createElement("option");o.value=k;o.textContent=k+(k===1?" month":" months");sl.appendChild(o)}})();
   $("amAdd").onclick=function(){
     var r=adCur,mo=+$("amMonths").value;if(!r)return;
-    if(!confirm("Add "+mo+(mo===1?" month":" months")+" for "+who(r)+"?"))return;
-    var d=new Date(Math.max(r.paidUntil||0,nowMs()));d.setMonth(d.getMonth()+mo);
-    adWrite(r,{paidUntil:TS(d.getTime())},{paidUntil:d.getTime()},"Added "+mo+(mo===1?" month":" months")+" · paid until "+fd(new Date(d.getTime()-1)),"Added "+mo+(mo===1?" month":" months"));
+    ask("Add subscription time?","Add "+mo+(mo===1?" month":" months")+" for "+who(r)+"?","Yes, add",function(){
+      var d=new Date(Math.max(r.paidUntil||0,nowMs()));d.setMonth(d.getMonth()+mo);
+      adWrite(r,{paidUntil:TS(d.getTime())},{paidUntil:d.getTime()},"Added "+mo+(mo===1?" month":" months")+" · paid until "+fd(new Date(d.getTime()-1)),"Added "+mo+(mo===1?" month":" months"));
+    });
   };
   $("amSet").onclick=function(){
     var r=adCur,v=$("amDate").value;if(!r)return;if(!v){toast("Pick a date first");return}
     var p=parse(v),end=new Date(p.getFullYear(),p.getMonth(),p.getDate()+1).getTime();
-    if(!confirm("Set paid time to end on "+fd(p)+" for "+who(r)+"?"))return;
-    adWrite(r,{paidUntil:TS(end)},{paidUntil:end},"Set paid until "+fd(p),"Paid until "+fd(p));
+    ask("Set paid time?","Set paid time to end on "+fd(p)+" for "+who(r)+"?","Yes, set",function(){
+      adWrite(r,{paidUntil:TS(end)},{paidUntil:end},"Set paid until "+fd(p),"Paid until "+fd(p));
+    });
   };
   $("amRev").onclick=function(){
     var r=adCur;if(!r)return;
-    if(!confirm("Remove ALL paid time for "+who(r)+"?"))return;
-    var n=nowMs();adWrite(r,{paidUntil:TS(n)},{paidUntil:n},"Removed paid time","Paid time removed");
+    ask("Remove paid time?","Remove ALL paid time for "+who(r)+"?","Yes, remove",function(){
+      var n=nowMs();adWrite(r,{paidUntil:TS(n)},{paidUntil:n},"Removed paid time","Paid time removed");
+    },true);
   };
   $("amTrial").onclick=function(){
     var r=adCur;if(!r)return;
-    if(!confirm("Give "+who(r)+" a fresh "+TRIAL_DAYS+"-day trial? Any paid time is removed."))return;
-    var n=nowMs();adWrite(r,{createdAt:TS(n),paidUntil:TS(0)},{createdAt:n,paidUntil:0},"Restarted trial","Trial restarted");
+    ask("Restart trial?","Give "+who(r)+" a fresh "+TRIAL_DAYS+"-day trial? Any paid time is removed.","Yes, restart",function(){
+      var n=nowMs();adWrite(r,{createdAt:TS(n),paidUntil:TS(0)},{createdAt:n,paidUntil:0},"Restarted trial","Trial restarted");
+    });
   };
   $("amBlock").onclick=function(){
     var r=adCur;if(!r)return;var b=!r.blocked;
-    if(!confirm((b?"Block ":"Unblock ")+who(r)+(b?"? They will be locked out of the app until you unblock them.":"?")))return;
-    adWrite(r,{blocked:b},{blocked:b},b?"Blocked access":"Unblocked access",b?"Blocked":"Unblocked");
-    if(r.email){var br=db.collection("blocks").doc(String(r.email).toLowerCase());(b?br.set({blocked:true}):br.delete()).catch(function(er){console.error(er)})}
+    ask(b?"Block access?":"Unblock access?",(b?"Block ":"Unblock ")+who(r)+(b?"? They will be locked out of the app until you unblock them.":"?"),b?"Yes, block":"Yes, unblock",function(){
+      adWrite(r,{blocked:b},{blocked:b},b?"Blocked access":"Unblocked access",b?"Blocked":"Unblocked");
+      if(r.email){var br=db.collection("blocks").doc(String(r.email).toLowerCase());(b?br.set({blocked:true}):br.delete()).catch(function(er){console.error(er)})}
+    },b);
   };
   $("amWa").onclick=function(){if(adCur&&adCur.phone)window.open(waLink(adCur.phone),"_blank")};
   $("amClose").onclick=adClose;$("adVeil").onclick=adClose;
@@ -1786,6 +1941,9 @@ body{background:#1b2270}
       auth.onAuthStateChanged(function(u){if(u)enter(u);else leaveSession()});
     }catch(e){showPage("login");busy(true);note("Could not start Firebase. Check your config.")}
   }
+  pickify("plan","Choose plan");pickify("amMonths","Add months");
+  $("cTot").onclick=function(){lsOpen("all")};$("cJoin").onclick=function(){lsOpen("join")};$("cLeft").onclick=function(){lsOpen("left")};
+  ["cTot","cJoin","cLeft"].forEach(function(id){$(id).onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();this.click()}}});
   $("ckGo").onclick=function(){checkClock(true)};
   try{if(NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener("appStateChange",function(s){if(s&&s.isActive)checkClock()})}catch(x){}
   checkClock();
