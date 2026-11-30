@@ -4,6 +4,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -41,6 +44,8 @@ jobs:
           ls $DIR
           cp android-plugin/DownloaderPlugin.java $DIR/DownloaderPlugin.java
           cp android-plugin/MainActivity.java $DIR/MainActivity.java
+          cp android-plugin/UpdaterPlugin.java $DIR/UpdaterPlugin.java
+          cp android-plugin/UpdateFileProvider.java $DIR/UpdateFileProvider.java
 
       # Use the Gym Data logo as the app icon (replaces the default Capacitor icon)
       - name: Add Gym Data app icon
@@ -49,6 +54,25 @@ jobs:
           rm -f $RES/mipmap-*/ic_launcher*.png $RES/mipmap-*/ic_launcher*.webp
           cp -r android-res/* $RES/
           ls $RES/mipmap-xxxhdpi
+
+      # ---- In-app updates ----
+      # Every build gets a higher version number (the run number) so Android accepts it as an update
+      # and the app can tell a newer build exists. Also tells the app which GitHub repo to check.
+      - name: Set app version and update source
+        run: |
+          sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i -E "s/versionName \"[^\"]*\"/versionName \"1.${{ github.run_number }}\"/" android/app/build.gradle
+          grep -nE "versionCode|versionName" android/app/build.gradle
+          sed -i "s#__GH_REPO__#${{ github.repository }}#" www/index.html
+          grep -n 'var REPO=' www/index.html
+
+      # Lets the app open Android's installer, and lets the installer read the downloaded APK
+      - name: Add install permission and update file provider
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n    <application#' $M
+          sed -i 's#</application>#    <provider android:name=".UpdateFileProvider" android:authorities="${applicationId}.updateprovider" android:exported="false" android:grantUriPermissions="true"><meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/update_paths" /></provider>\n    </application>#' $M
+          cat $M
 
       # Stops Android from backing up / restoring the app's login and data to other phones
       - name: Disable Android backup
@@ -115,6 +139,14 @@ jobs:
         with:
           name: GymData-apks
           path: out/
+
+      # Publishes the APK as a GitHub Release; installed apps see it and offer the update
+      - name: Publish release for in-app update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp out/GymData-full.apk GymData.apk
+          gh release create "v${{ github.run_number }}" GymData.apk --title "Gym Data 1.${{ github.run_number }}" --notes "Automatic build ${{ github.run_number }}" --latest
 
       - name: Enable KVM
         run: |
