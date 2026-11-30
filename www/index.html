@@ -1950,5 +1950,54 @@ body{background:#1b2270}
   initAuth();
 })();
 </script>
+<script>
+/* ---- In-app updater: checks GitHub Releases for a newer build ---- */
+(function(){
+  var REPO="__GH_REPO__";
+  var P=window.Capacitor&&Capacitor.Plugins;
+  if(!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())||!P||!P.App||!P.Updater||REPO.indexOf("__")===0)return;
+  var shown=false;
+  function el(t,css,txt){var e=document.createElement(t);e.style.cssText=css||"";if(txt!=null)e.textContent=txt;return e}
+  function showDialog(ver,url){
+    if(shown)return;shown=true;
+    var ov=el("div","position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:24px");
+    var box=el("div","width:100%;max-width:340px;background:#1b2468;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:22px;font-family:inherit;text-align:center");
+    var title=el("div","font-size:18px;font-weight:700;margin-bottom:8px","Update available");
+    var msg=el("div","font-size:14px;opacity:.8;margin-bottom:18px","A new version of Gym Data is ready. Update now?");
+    var bar=el("div","display:none;height:8px;border-radius:4px;background:rgba(255,255,255,.2);overflow:hidden;margin-bottom:14px");
+    var fill=el("div","height:100%;width:0;background:#3dff6e");bar.appendChild(fill);
+    var row=el("div","display:flex;gap:10px");
+    var later=el("button","flex:1;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:15px","Later");
+    var go=el("button","flex:1;padding:12px;border-radius:12px;border:0;background:#3dff6e;color:#04210d;font-weight:700;font-size:15px","Update");
+    row.appendChild(later);row.appendChild(go);
+    box.appendChild(title);box.appendChild(msg);box.appendChild(bar);box.appendChild(row);ov.appendChild(box);document.body.appendChild(ov);
+    function close(){ov.remove();shown=false}
+    later.onclick=close;
+    go.onclick=function(){
+      go.disabled=true;later.style.display="none";go.textContent="Downloading...";bar.style.display="block";
+      try{P.Updater.addListener("progress",function(e){fill.style.width=(e.percent||0)+"%";go.textContent="Downloading "+(e.percent||0)+"%"})}catch(x){}
+      P.Updater.install({url:url}).then(function(){close()}).catch(function(er){
+        var m=String(er&&er.message||er||"");
+        go.disabled=false;go.textContent="Update";later.style.display="";bar.style.display="none";
+        msg.textContent=m.indexOf("needs_permission")>=0
+          ?"Allow \"Install unknown apps\" for Gym Data in the settings that just opened, then come back and tap Update."
+          :"Download failed. Check your internet and try again.";
+      });
+    };
+  }
+  function check(){
+    if(shown)return;
+    P.App.getInfo().then(function(info){
+      var cur=parseInt(info.build,10)||0;
+      return fetch("https://api.github.com/repos/"+REPO+"/releases/latest",{cache:"no-store"}).then(function(r){return r.json()}).then(function(rel){
+        var latest=parseInt(String(rel.tag_name||"").replace(/\D/g,""),10)||0;
+        if(latest>cur)showDialog(latest,"https://github.com/"+REPO+"/releases/latest/download/GymData.apk");
+      });
+    }).catch(function(){});
+  }
+  setTimeout(check,2500);
+  try{P.App.addListener("appStateChange",function(s){if(s&&s.isActive)check()})}catch(x){}
+})();
+</script>
 </body>
 </html>
