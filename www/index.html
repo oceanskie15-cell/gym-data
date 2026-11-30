@@ -427,6 +427,8 @@ body{background:#1b2270}
     <div class="slide" id="renewSlide" data-label="Slide to renew membership"></div>
     <div class="sec" id="histT" style="margin:18px 4px 8px"></div>
     <div class="glass hist" id="hist"></div>
+    <div class="sec" id="trT" style="margin:18px 4px 8px">Transactions</div>
+    <div class="glass hist" id="trList"></div>
     
   </div>
 
@@ -814,6 +816,26 @@ body{background:#1b2270}
     var h=histOf(m).map(function(x){return Object.assign({},x)}),last=h[h.length-1];
     last.start=m.start;last.plan=m.plan;if(h.length===1)m.joined=m.start;m.history=h;
   }
+  function fdt(ms){var d=new Date(ms);return fd(d)+", "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true})}
+  function addTx(m,t,amount,left,month){
+    m.payments=(m.payments||[]).concat([{t:t,at:tnow(),amount:amount,left:left,month:month||""}]);
+  }
+  function renderTx(m){
+    var box=$("trList"),L=(m.payments||[]).slice().reverse();box.textContent="";
+    $("trT").textContent="Transactions"+(L.length?" · "+L.length:"");
+    if(!L.length){box.appendChild(el("div","empty","No transactions recorded yet."));return}
+    L.forEach(function(q){
+      var row=el("div","hr"),top=el("div","ht"),isPay=q.t==="pay"||!q.t,isEdit=q.t==="edit";
+      top.appendChild(el("b",null,q.t==="join"?"Fee paid at joining":isEdit?"Amounts edited":"Pending amount paid"));
+      top.appendChild(el("span","hg on",(isEdit?"Fee total ₹":"+ ₹")+inr(q.amount)));
+      row.appendChild(top);
+      row.appendChild(el("p",null,fdt(q.at)));
+      var left=(q.left==null)?null:+q.left,txt="";
+      if(left!=null)txt=left>0?"Left to pay: ₹"+inr(left)+(q.month?" · for "+q.month:""):"Fully paid ✓";
+      if(txt)row.appendChild(el("p","hs",txt));
+      box.appendChild(row);
+    });
+  }
   function renderHist(m){
     var h=histOf(m),n=h.length,box=$("hist"),dl=daysLeft(m);box.textContent="";
     $("histT").textContent="Membership history · "+n+(n===1?" membership":" memberships");
@@ -924,9 +946,9 @@ body{background:#1b2270}
     tickCg();
     var tel=(m.phone||"").replace(/[^\d+]/g,""),cl2=$("call");if(tel){cl2.href="tel:"+tel;cl2.style.display="flex"}else{cl2.removeAttribute("href");cl2.style.display="none"}
     var rows=$("rows");rows.textContent="";
-    [["Started",show(parse(m.start))],["Expires",show(expiry(m))],["Plan",m.plan+(+m.plan===1?" month":" months")],["Fee paid",m.fee?"₹"+inr(feeOf(m)):"—"],["Pending","₹"+inr(pendOf(m))]].concat(pendOf(m)>0?[["Pending for",pmLabel(m)||"—"]]:[],(m.payments||[]).slice(-5).map(function(q){return["Paid on "+fd(new Date(q.at)),"₹"+inr(q.amount)+(q.month?" · "+q.month:"")]}),[["Phone",m.phone||"—"],["Notes",m.notes||"—"]]).forEach(function(r){
+    [["Started",show(parse(m.start))],["Expires",show(expiry(m))],["Plan",m.plan+(+m.plan===1?" month":" months")],["Fee paid",m.fee?"₹"+inr(feeOf(m)):"—"],["Pending","₹"+inr(pendOf(m))]].concat(pendOf(m)>0?[["Pending for",pmLabel(m)||"—"]]:[],[["Phone",m.phone||"—"],["Notes",m.notes||"—"]]).forEach(function(r){
       var row=el("div","r");row.appendChild(el("span",null,r[0]));row.appendChild(el("b",null,r[1]));rows.appendChild(row)});
-    $("payBtn").style.display=pendOf(m)>0?"flex":"none";
+    $("payBtn").style.display=pendOf(m)>0?"flex":"none";renderTx(m);
     renderHist(m);renewS.reset();renewS.setLabel("Slide to renew · "+m.plan+(+m.plan===1?" month":" months"));
     $("detail").classList.add("open");
   }
@@ -993,7 +1015,9 @@ body{background:#1b2270}
     rec.pendMonth=(parseFloat(rec.pend)>0)?($("pendM").value||start.slice(0,7)):"";
     if(!editId&&trialFull()){saveS.reset();closeSheet();leave();showPay("limit");return}
     var tgt;
-    if(editId){tgt=byId(editId);Object.assign(tgt,rec);syncHist(tgt)}else{rec.id=newMemberId();rec.joined=start;rec.history=[{t:"join",start:start,plan:rec.plan,at:tnow()}];members.push(rec);tgt=rec}
+    if(editId){tgt=byId(editId);var oF=feeOf(tgt),oP=pendOf(tgt);Object.assign(tgt,rec);syncHist(tgt);
+      if(feeOf(tgt)!==oF||pendOf(tgt)!==oP)addTx(tgt,"edit",feeOf(tgt),pendOf(tgt),pendOf(tgt)>0?pmLabel(tgt):"")}
+    else{rec.id=newMemberId();rec.joined=start;rec.history=[{t:"join",start:start,plan:rec.plan,at:tnow()}];addTx(rec,"join",feeOf(rec),pendOf(rec),pendOf(rec)>0?pmLabel(rec):"");members.push(rec);tgt=rec}
     saveMember(tgt);closeSheet();render();if(editId&&openId)openDetail(openId);leave();
   });
   $("del").onclick=function(){
@@ -1982,7 +2006,7 @@ body{background:#1b2270}
     if(!(a>0)){$("payHint").textContent="Enter the amount paid.";return}
     if(a>due){$("payHint").textContent="That is more than the pending ₹"+inr(due)+".";return}
     var rem=Math.round((due-a)*100)/100,mon=pmLabel(m);
-    m.payments=(m.payments||[]).concat([{at:tnow(),amount:a,month:mon}]);
+    addTx(m,"pay",a,rem,mon);
     m.fee=String(Math.round((feeOf(m)+a)*100)/100);
     m.pend=String(rem);if(rem<=0)m.pendMonth="";
     saveMember(m);payClose();openDetail(m.id);render();renderDash();
