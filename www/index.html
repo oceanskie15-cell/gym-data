@@ -351,7 +351,7 @@ body{background:#1b2270}
       <div><span>Total income</span><b id="incV">₹ ••••••</b></div>
       <button class="eyeb" id="incEye" type="button" aria-label="Show income"><svg class="s-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="s-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg></button>
     </div>
-    <div class="glass inc pend"><div><span>Pending amount</span><b id="pendV">₹ ••••••</b></div><div class="pcnt" id="pendN">0 members</div></div>
+    <div class="glass inc pend" id="pendCard" role="button" tabindex="0" style="cursor:pointer"><div><span>Pending amount</span><b id="pendV">₹ ••••••</b></div><div class="pcnt" id="pendN">0 members</div></div>
     <div class="glass subc" id="subCard" style="display:none;cursor:pointer"><div><b id="subT"></b><span id="subS"></span></div><button type="button" id="subBtn">Subscribe</button></div>
     <div class="sec">Overview</div>
     <div class="stg">
@@ -423,6 +423,7 @@ body{background:#1b2270}
       <div class="rows" id="rows"></div>
     </div>
     <a class="callbtn" id="call" href="#">📞&nbsp; Call member</a>
+    <button class="callbtn" id="payBtn" type="button" style="display:none;font:inherit;font-weight:600;font-size:14px;background:rgba(255,194,74,.18);border-color:rgba(255,194,74,.6);color:#ffc24a">💰&nbsp; Record payment</button>
     <div class="slide" id="renewSlide" data-label="Slide to renew membership"></div>
     <div class="sec" id="histT" style="margin:18px 4px 8px"></div>
     <div class="glass hist" id="hist"></div>
@@ -604,6 +605,17 @@ body{background:#1b2270}
     <div class="list" id="lsList"></div>
     <button class="opt can" id="lsX" type="button">Close</button>
   </div>
+  <div class="veil" id="payVeil" style="z-index:72"></div>
+  <div class="sheet" id="paySheet" style="z-index:73">
+    <div class="grab"></div>
+    <h2>Record payment</h2>
+    <p class="warn" id="payInfo" style="margin:4px 0 8px"></p>
+    <label>Amount paid now (₹)</label><input class="f" id="payAmt" type="number" min="1" inputmode="numeric">
+    <button class="opt" id="payFull" type="button">Paid in full</button>
+    <div class="fhint bad" id="payHint"></div>
+    <button class="opt can" id="payOk" type="button">Save payment</button>
+    <button class="opt" id="payNo" type="button" style="text-align:center">Cancel</button>
+  </div>
   <div class="veil" id="pkVeil" style="z-index:76"></div>
   <div class="sheet" id="pkSheet" style="z-index:77">
     <div class="grab"></div>
@@ -635,6 +647,7 @@ body{background:#1b2270}
     <div class="two"><div><label>Start date *</label><input class="f" id="start" type="date"></div>
     <div><label>Plan *</label><select class="f" id="plan"><option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option><option value="4">4 months</option><option value="5">5 months</option><option value="6">6 months</option><option value="7">7 months</option><option value="8">8 months</option><option value="9">9 months</option><option value="10">10 months</option><option value="11">11 months</option><option value="12">12 months</option></select></div></div>
     <div class="two"><div><label>Fee paid (₹) *</label><input class="f" id="fee" type="number" min="0" inputmode="numeric"></div><div><label>Pending (₹)</label><input class="f" id="pend" type="number" min="0" inputmode="numeric" value="0"></div></div>
+    <div id="pmWrap" style="display:none"><label>Pending is for which month</label><input class="f" id="pendM" type="month"></div>
     <label>Notes <span style="opacity:.65">(optional)</span></label><textarea class="f" id="notes" rows="2"></textarea>
     <div class="fhint bad" id="fHint"></div>
     <div class="slide small" id="saveSlide" data-label="Slide to save"></div>
@@ -822,17 +835,18 @@ body{background:#1b2270}
       var j=joinedOf(m),e=expiry(m);
       if(kind==="all")rows.push({m:m,d:j,t:"Joined "+fd(j)});
       else if(kind==="join"&&j.getFullYear()===y&&j.getMonth()===mo)rows.push({m:m,d:j,t:"Joined "+fd(j)});
+      else if(kind==="pend"){if(pendOf(m)>0)rows.push({m:m,d:pendOf(m),t:"Pending ₹"+inr(pendOf(m))+(pmLabel(m)?" · for "+pmLabel(m):"")})}
       else if(kind==="left"&&e.getFullYear()===y&&e.getMonth()===mo&&daysLeft(m)<=0)rows.push({m:m,d:e,t:"Left on "+fd(e)});
     });
     if(kind==="all")rows.sort(function(a,b){return a.m.name.localeCompare(b.m.name)});else rows.sort(function(a,b){return b.d-a.d});
-    $("lsT").textContent=kind==="all"?"Total members":kind==="join"?"Joined in "+ml:"Left in "+ml;
-    $("lsS").textContent=rows.length+(rows.length===1?" member":" members");
+    $("lsT").textContent=kind==="all"?"Total members":kind==="join"?"Joined in "+ml:kind==="pend"?"Pending amount":"Left in "+ml;
+    $("lsS").textContent=rows.length+(rows.length===1?" member":" members")+(kind==="pend"&&incShow?" · ₹ "+inr(rows.reduce(function(a,x){return a+x.d},0))+" total":"");
     var L=$("lsList");L.textContent="";
-    if(!rows.length)L.appendChild(el("div","empty",kind==="join"?"Nobody joined this month yet.":kind==="left"?"Nobody has left this month.":"No members yet."));
+    if(!rows.length)L.appendChild(el("div","empty",kind==="join"?"Nobody joined this month yet.":kind==="pend"?"No pending amounts. Everyone has paid in full.":kind==="left"?"Nobody has left this month.":"No members yet."));
     rows.forEach(function(x){
       var m=x.m,d=daysLeft(m),c=el("div","glass mc"),i=el("div","mi");
       i.appendChild(el("h3",null,m.name));i.appendChild(el("p",null,m.phone||"No phone"));i.appendChild(el("p",null,x.t));
-      c.appendChild(i);c.appendChild(el("span","hg"+(d<=0?" bad":d<=7?" soon":" on"),d<=0?"Expired":d<=7?"Ending soon":"Active"));
+      c.appendChild(i);c.appendChild(kind==="pend"?el("span","hg soon","₹"+inr(x.d)):el("span","hg"+(d<=0?" bad":d<=7?" soon":" on"),d<=0?"Expired":d<=7?"Ending soon":"Active"));
       c.onclick=function(){lsClose();openDetail(m.id);push("member")};
       L.appendChild(c);
     });
@@ -874,7 +888,7 @@ body{background:#1b2270}
       i.appendChild(el("p",null,m.phone||"No phone"));
       i.appendChild(el("p",null,"Expires "+show(expiry(m))));
       i.appendChild(liveP("cdl",expiry(m).getTime(),"Left: ","","Expired"));
-      if(pendOf(m)>0)i.appendChild(el("p","pnd","Pending ₹"+inr(pendOf(m))));
+      if(pendOf(m)>0)i.appendChild(el("p","pnd","Pending ₹"+inr(pendOf(m))+(pmLabel(m)?" · "+pmLabel(m):"")));
       c.appendChild(i);c.appendChild(ring(m,x.d));
       c.onclick=function(){openDetail(m.id);push("member")};
       list.appendChild(c);
@@ -910,8 +924,9 @@ body{background:#1b2270}
     tickCg();
     var tel=(m.phone||"").replace(/[^\d+]/g,""),cl2=$("call");if(tel){cl2.href="tel:"+tel;cl2.style.display="flex"}else{cl2.removeAttribute("href");cl2.style.display="none"}
     var rows=$("rows");rows.textContent="";
-    [["Started",show(parse(m.start))],["Expires",show(expiry(m))],["Plan",m.plan+(+m.plan===1?" month":" months")],["Fee paid",m.fee?"₹"+inr(feeOf(m)):"—"],["Pending","₹"+inr(pendOf(m))],["Phone",m.phone||"—"],["Notes",m.notes||"—"]].forEach(function(r){
+    [["Started",show(parse(m.start))],["Expires",show(expiry(m))],["Plan",m.plan+(+m.plan===1?" month":" months")],["Fee paid",m.fee?"₹"+inr(feeOf(m)):"—"],["Pending","₹"+inr(pendOf(m))]].concat(pendOf(m)>0?[["Pending for",pmLabel(m)||"—"]]:[],(m.payments||[]).slice(-5).map(function(q){return["Paid on "+fd(new Date(q.at)),"₹"+inr(q.amount)+(q.month?" · "+q.month:"")]}),[["Phone",m.phone||"—"],["Notes",m.notes||"—"]]).forEach(function(r){
       var row=el("div","r");row.appendChild(el("span",null,r[0]));row.appendChild(el("b",null,r[1]));rows.appendChild(row)});
+    $("payBtn").style.display=pendOf(m)>0?"flex":"none";
     renderHist(m);renewS.reset();renewS.setLabel("Slide to renew · "+m.plan+(+m.plan===1?" month":" months"));
     $("detail").classList.add("open");
   }
@@ -930,6 +945,7 @@ body{background:#1b2270}
         if(!mm.joined)mm.joined=mm.start;
         mm.history=histOf(mm).map(function(x){return Object.assign({},x)});
         mm.history.push({t:"renew",start:ns,plan:mm.plan,at:tnow()});
+        if(pendOf(mm)>0)mm.pendMonth=pmKey(mm);
         mm.start=ns;saveMember(mm);
         setTimeout(function(){openDetail(mm.id);render();toast("Renewed until "+show(expiry(mm)))},350);
       },
@@ -939,7 +955,7 @@ body{background:#1b2270}
     editId=id||null;var m=id?byId(id):null;
     $("sT").textContent=m?"Edit member":"Add new member";
     $("name").value=m?m.name:"";$("phone").value=m&&m.phone||"";$("age").value=m&&m.age||"";
-    $("start").value=m?m.start:fmt(TNOW());$("plan").value=m?m.plan:"1";if($("plan").sync)$("plan").sync();$("fee").value=m&&m.fee!=null?m.fee:"";$("pend").value=m?(m.pend!=null?m.pend:"0"):"0";$("notes").value=m&&m.notes||"";
+    $("start").value=m?m.start:fmt(TNOW());$("plan").value=m?m.plan:"1";if($("plan").sync)$("plan").sync();$("fee").value=m&&m.fee!=null?m.fee:"";$("pend").value=m?(m.pend!=null?m.pend:"0"):"0";$("pendM").value=m?pmKey(m):$("start").value.slice(0,7);pmShow();$("notes").value=m&&m.notes||"";
     $("del").style.display=m?"":"none";saveS.reset();saveS.setLabel(m?"Slide to save changes":"Slide to save member");touched={};checkForm();
     $("veil").classList.add("open");$("sheet").classList.add("open");push("form");
   }
@@ -965,6 +981,8 @@ body{background:#1b2270}
     h.textContent=m.length?"Fill in every detail to save: "+m.map(function(f){return f[1]}).join(", "):"All details filled ✓ Slide to save";
   }
   FLD.forEach(function(f){var e=$(f[0]);["input","change"].forEach(function(ev){e.addEventListener(ev,checkForm)});e.addEventListener("blur",function(){touched[f[0]]=1;checkForm()})});
+  function pmShow(){$("pmWrap").style.display=(parseFloat($("pend").value)>0)?"":"none"}
+  $("pend").addEventListener("input",function(){if(parseFloat(this.value)>0&&!$("pendM").value)$("pendM").value=$("start").value.slice(0,7);pmShow()});
   $("pend").addEventListener("focus",function(){var e=this;setTimeout(function(){try{e.select()}catch(x){}},0)});
   $("pend").addEventListener("blur",function(){if(!this.value.trim())this.value="0";checkForm()});
   $("saveSlide").addEventListener("click",function(){if(this.classList.contains("off")){touchAll();checkForm();toast("Fill in every detail first")}});
@@ -972,6 +990,7 @@ body{background:#1b2270}
     if(missing().length){touchAll();checkForm();saveS.reset();toast("Fill in every detail first");return}
     var name=$("name").value.trim(),start=$("start").value;
     var rec={name:name,phone:$("phone").value.trim(),age:$("age").value,start:start,plan:$("plan").value,fee:$("fee").value,pend:$("pend").value.trim()||"0",notes:$("notes").value.trim()};
+    rec.pendMonth=(parseFloat(rec.pend)>0)?($("pendM").value||start.slice(0,7)):"";
     if(!editId&&trialFull()){saveS.reset();closeSheet();leave();showPay("limit");return}
     var tgt;
     if(editId){tgt=byId(editId);Object.assign(tgt,rec);syncHist(tgt)}else{rec.id=newMemberId();rec.joined=start;rec.history=[{t:"join",start:start,plan:rec.plan,at:tnow()}];members.push(rec);tgt=rec}
@@ -1040,6 +1059,9 @@ body{background:#1b2270}
   function joinedOf(m){return parse(m.joined||m.start)}
   function feeOf(m){var n=parseFloat(m.fee);return isFinite(n)?n:0}
   function pendOf(m){var n=parseFloat(m.pend);return isFinite(n)&&n>0?n:0}
+  /* month the pending amount belongs to ("YYYY-MM"); defaults to the month the current membership started */
+  function pmKey(m){return m.pendMonth||String(m.start||"").slice(0,7)}
+  function pmLabel(m){var k=pmKey(m).split("-"),mo=+k[1];return mo>=1&&mo<=12?MON[mo-1]+" "+k[0]:""}
   function inr(n){return Number(n).toLocaleString("en-IN")}
   var TABS=["dash","mem","shp","prf"],TBS=["tbH","tbM","tbS","tbP"],plT=0,rdT=0,EL=TABS.map(function(id){return $(id)});
   function place(idx,anim){
@@ -1943,7 +1965,31 @@ body{background:#1b2270}
   }
   pickify("plan","Choose plan");pickify("amMonths","Add months");
   $("cTot").onclick=function(){lsOpen("all")};$("cJoin").onclick=function(){lsOpen("join")};$("cLeft").onclick=function(){lsOpen("left")};
-  ["cTot","cJoin","cLeft"].forEach(function(id){$(id).onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();this.click()}}});
+
+  /* ===== Record a payment against the pending amount ===== */
+  function payClose(){$("payVeil").classList.remove("open");$("paySheet").classList.remove("open")}
+  $("payBtn").onclick=function(){
+    var m=byId(openId);if(!m||pendOf(m)<=0)return;
+    $("payInfo").textContent=m.name+" · pending ₹"+inr(pendOf(m))+(pmLabel(m)?" for "+pmLabel(m):"");
+    $("payAmt").value=pendOf(m);$("payHint").textContent="";
+    $("payVeil").classList.add("open");$("paySheet").classList.add("open");
+  };
+  $("payFull").onclick=function(){var m=byId(openId);if(m)$("payAmt").value=pendOf(m)};
+  $("payVeil").onclick=payClose;$("payNo").onclick=payClose;
+  $("payOk").onclick=function(){
+    var m=byId(openId);if(!m)return;
+    var due=pendOf(m),a=Math.round((+$("payAmt").value)*100)/100;
+    if(!(a>0)){$("payHint").textContent="Enter the amount paid.";return}
+    if(a>due){$("payHint").textContent="That is more than the pending ₹"+inr(due)+".";return}
+    var rem=Math.round((due-a)*100)/100,mon=pmLabel(m);
+    m.payments=(m.payments||[]).concat([{at:tnow(),amount:a,month:mon}]);
+    m.fee=String(Math.round((feeOf(m)+a)*100)/100);
+    m.pend=String(rem);if(rem<=0)m.pendMonth="";
+    saveMember(m);payClose();openDetail(m.id);render();renderDash();
+    toast(rem>0?"Saved. ₹"+inr(rem)+" still pending":"Paid in full ✓");
+  };
+  $("pendCard").onclick=function(){lsOpen("pend")};
+  ["pendCard","cTot","cJoin","cLeft"].forEach(function(id){$(id).onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();this.click()}}});
   $("ckGo").onclick=function(){checkClock(true)};
   try{if(NATIVE&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener("appStateChange",function(s){if(s&&s.isActive)checkClock()})}catch(x){}
   checkClock();
