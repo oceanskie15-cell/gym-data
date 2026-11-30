@@ -1430,13 +1430,17 @@ body{background:#1b2270}
   };
   var delBusy=false,delIsPw=false,delStage="",auth=null,db=null,unsub=null,prof=null,ownerPhoto="",ownerPhotoSrc="",user=null,editing=false,mode="in",LEG="gym_legacy_claimed";
   var NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+  /* Auth hardening: e-mail/password accounts must verify their e-mail before they can use the app
+     (Google accounts are already verified). firestore.rules enforces the same thing on the server. */
+  var REQUIRE_VERIFIED=true,MIN_PW=8,verifyNote="";
+  function needsVerify(u){return REQUIRE_VERIFIED&&!u.emailVerified&&u.providerData&&u.providerData.length>0&&u.providerData.every(function(p){return p.providerId==="password"})}
   function FA(){return window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.FirebaseAuthentication}
   function showPage(id){["boot","login","setup"].forEach(function(p){$(p).classList.toggle("show",p===id)})}
   function profile(){return prof}
   function applyProfile(p){var h=$("hi");h.textContent="";h.appendChild(document.createTextNode("Hi "+((p&&p.name)||"Owner").split(" ")[0]+","));h.appendChild(el("b",null,(p&&p.gym)||"Welcome!"))}
   function note(t,ok){var e=$("lErr");e.style.color=ok?"#8dffa9":"#ff9a9a";e.textContent=t||""}
   function busy(b){lSlide.setOff(b);$("gBtn").disabled=b}
-  var MSG={"auth/invalid-email":"That email address doesn't look right.","auth/missing-password":"Enter your password.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/email-already-in-use":"An account with this email already exists. Try signing in.","auth/weak-password":"Use a password with at least 6 characters.","auth/too-many-requests":"Too many attempts. Wait a moment and try again.","auth/network-request-failed":"No internet connection.","auth/unauthorized-domain":"This website address isn't allowed in your Firebase project. Add it under Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"This sign-in method isn't turned on in Firebase yet."};
+  var MSG={"auth/invalid-email":"That email address doesn't look right.","auth/missing-password":"Enter your password.","auth/invalid-credential":"Wrong email or password.","auth/wrong-password":"Wrong email or password.","auth/user-not-found":"Wrong email or password.","auth/email-already-in-use":"An account with this email already exists. Try signing in.","auth/weak-password":"That password is too weak. Use at least 8 characters.","auth/too-many-requests":"Too many attempts. Wait a moment and try again.","auth/network-request-failed":"No internet connection.","auth/unauthorized-domain":"This website address isn't allowed in your Firebase project. Add it under Authentication > Settings > Authorized domains.","auth/operation-not-allowed":"This sign-in method isn't turned on in Firebase yet."};
   function msg(e){return MSG[e&&e.code]||"Something went wrong. Please try again."}
   var lSlide=makeSlide("lSlide",function(){doLogin()});
   function setMode(m){mode=m;$("tIn").classList.toggle("on",m==="in");$("tUp").classList.toggle("on",m==="up");$("lCw").style.display=m==="up"?"":"none";lSlide.setLabel(m==="up"?"Slide to create account":"Slide to sign in");$("lForgot").style.display=m==="in"?"":"none";$("lPw").autocomplete=m==="up"?"new-password":"current-password";resetEyes();note("")}
@@ -1447,6 +1451,7 @@ body{background:#1b2270}
     var em=$("lEm").value.trim(),pw=$("lPw").value;
     if(mode==="up"&&pw!==$("lPw2").value){note("Passwords don't match.");lSlide.reset();return}
     if(!em||!pw){note("Enter your email and password.");lSlide.reset();return}
+    if(mode==="up"&&pw.length<MIN_PW){note("Use a password with at least "+MIN_PW+" characters.");lSlide.reset();return}
     busy(true);note("");
     (mode==="up"?auth.createUserWithEmailAndPassword(em,pw):auth.signInWithEmailAndPassword(em,pw))
       .catch(function(er){note(msg(er))}).then(function(){busy(false);lSlide.reset()});
@@ -1656,7 +1661,7 @@ body{background:#1b2270}
   function doSignOut(){closeSheet();if(NATIVE&&FA()){try{FA().signOut()}catch(e){}}if(auth)auth.signOut()}
   $("oOut").onclick=function(){ask("Log out?","You will need to sign in again to see your members.","Yes, log out",doSignOut,false,"↪️")};
   /* ===== Subscription: free trial + manual UPI payments ===== */
-  var ADMIN_EMAIL="rishabhmanik18@gmail.com",TRIAL_DAYS=7,TRIAL_MAX=10,PAY_UPI="devraj2000@fam",PAY_WA="9991277705",CONTACT_EMAIL="rishabhmanik18@gmail.com";
+  var adminClaim=false,TRIAL_DAYS=7,TRIAL_MAX=10,PAY_UPI="devraj2000@fam",PAY_WA="9991277705",CONTACT_EMAIL="rishabhmanik18@gmail.com";
   var sub=null,subUnsub=null,payMode="",blkE=false,blkUnsub=null;
   /* plans: m = months added, price = what is charged, old = crossed-out price */
   var PLANS=[{m:1,price:69,old:99,name:"1 month"},{m:6,price:399,old:599,name:"6 months",badge:"POPULAR"},{m:12,price:699,old:1199,name:"1 year",badge:"BEST VALUE"}],selPlan=1;
@@ -1677,7 +1682,8 @@ body{background:#1b2270}
       box.appendChild(b);
     });
   }
-  function isAdminUser(){return !!(user&&user.email&&user.email.toLowerCase()===ADMIN_EMAIL&&user.emailVerified)}
+  /* UI hint only: the "admin" claim is set on the server (scripts/set-admin.js) and every admin read/write is re-checked by firestore.rules */
+  function isAdminUser(){return !!(user&&user.emailVerified&&adminClaim===true)}
   function nowMs(){return tnow()}
   function waLink(v,text){var d=String(v||"").replace(/\D/g,"");if(d.length===10)d="91"+d;return"https://wa.me/"+d+(text?"?text="+encodeURIComponent(text):"")}
   function cdFmt(ms,secs){
@@ -1973,6 +1979,7 @@ body{background:#1b2270}
     stopSub();adClose();lkClose();$("about").classList.remove("show");$("admin").classList.remove("show");adRows=[];
     if(unsub){unsub();unsub=null}user=null;prof=null;ownerPhoto="";ownerPhotoSrc="";paint();st=[];editing=false;closeSheet();$("detail").classList.remove("open");openId=null;members=[];setTab("dash");render();
     $("lPw").value="";$("lPw2").value="";setMode("in");showPage("login");
+    if(verifyNote){note(verifyNote,true);verifyNote=""}
   }
   function initAuth(){
     if(!window.firebase||!FIREBASE_CONFIG.apiKey||FIREBASE_CONFIG.apiKey.indexOf("YOUR_")===0){
@@ -1984,7 +1991,15 @@ body{background:#1b2270}
       try{db.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
       try{db.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}
       if(!NATIVE)auth.getRedirectResult().catch(function(er){note(msg(er))});
-      auth.onAuthStateChanged(function(u){if(u)enter(u);else leaveSession()});
+      auth.onAuthStateChanged(function(u){
+        if(u&&needsVerify(u)){
+          verifyNote="We sent a verification link to "+u.email+". Open it (check spam too), then sign in again.";
+          u.sendEmailVerification().catch(function(){verifyNote="Please verify your email first. Check your inbox and spam folder, then sign in again."}).then(function(){return auth.signOut()});
+          return;
+        }
+        if(u){u.getIdTokenResult(true).then(function(r){adminClaim=r.claims.admin===true}).catch(function(){adminClaim=false}).then(function(){enter(u)})}
+        else{adminClaim=false;leaveSession()}
+      });
     }catch(e){showPage("login");busy(true);note("Could not start Firebase. Check your config.")}
   }
   pickify("plan","Choose plan");pickify("amMonths","Add months");
